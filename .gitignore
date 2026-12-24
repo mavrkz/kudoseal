@@ -1,0 +1,13 @@
+node_modules
+artifacts
+cache
+coverage
+dist
+*.env
+.env*
+*.bak
+*.log
+.DS_Store
+scripts/smoke-wallets.json
+scripts/smoke-result.json
+preview/

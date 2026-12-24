@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="KudoSeal — performance bonuses, sealed on-chain. Bonus amounts are FHE-encrypted; employees open only their own, auditors verify the batch total.">
+<title>KudoSeal — Performance bonuses, sealed on-chain</title>
+<style>
+:root{
+  --paper:#ffffff; --ink:#000000; --grey:#808080; --grey-light:#e5e5e5;
+}
+*{box-sizing:border-box;border-radius:0!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Helvetica Neue",Helvetica,Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1440px;margin:0 auto;padding:0 clamp(16px,4vw,64px)}
+a{color:var(--ink);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+::selection{background:#000;color:#fff}
+
+/* nav */
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding:20px 0 16px;border-bottom:1px solid var(--ink)}
+.wordmark{font-weight:500;font-size:20px;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
+.brand{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.netinfo{color:var(--grey);font-size:13px;letter-spacing:.02em;white-space:nowrap}
+.top nav{display:flex;gap:clamp(16px,3vw,40px);font-size:15px;align-items:baseline;flex-wrap:wrap}
+.top nav a{color:var(--ink);text-decoration:none}
+.top nav a:hover{text-decoration:underline}
+.lang{display:flex;gap:6px;align-items:baseline;color:var(--grey);font-size:15px}
+.lang button{appearance:none;border:0;background:none;cursor:pointer;font:inherit;
+  color:var(--grey);padding:2px 0;text-underline-offset:3px}
+.lang button:hover{color:var(--ink);text-decoration:underline}
+.lang button.on{color:var(--ink);font-weight:700;text-decoration:underline}
+
+/* hero */
+.hero{padding:clamp(48px,9vw,128px) 0 clamp(56px,9vw,120px)}
+.hero-mark{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:clamp(40px,7vw,88px)}
+.mark{width:clamp(72px,10vw,128px);height:clamp(72px,10vw,128px);flex:none}
+.arrow{font-size:clamp(72px,10vw,128px);line-height:.8;font-weight:300}
+h1{font-size:clamp(36px,5.6vw,76px);line-height:1.02;letter-spacing:-.02em;font-weight:500;
+  margin:0;max-width:62%}
+.hero-sub{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr);gap:clamp(24px,5vw,80px);
+  margin-top:clamp(36px,6vw,72px)}
+.hero-sub p{margin:0;font-size:clamp(16px,1.6vw,19px);line-height:1.45;max-width:560px}
+.hero-sub p+p{margin-top:16px}
+.hero-cta{display:flex;flex-direction:column;align-items:flex-start;gap:20px}
+.btn{appearance:none;cursor:pointer;font:inherit;font-size:16px;font-weight:500;
+  padding:16px 28px;min-height:52px;border:1px solid var(--ink);
+  background:var(--ink);color:#fff;text-decoration:none;display:inline-block}
+.btn:hover{background:#fff;color:var(--ink)}
+.btn[disabled]{background:#fff;border-color:var(--grey);color:var(--grey);cursor:not-allowed}
+.btn[disabled]:hover{background:#fff;color:var(--grey)}
+.textlink{font-size:16px;color:var(--ink);text-decoration:none}
+.textlink:hover{text-decoration:underline}
+
+/* sections */
+section.block{border-top:1px solid var(--ink);padding:20px 0 clamp(56px,8vw,104px)}
+.label{font-size:13px;letter-spacing:.02em;color:var(--ink);margin:0 0 clamp(36px,6vw,72px)}
+.label span{color:var(--grey)}
+
+/* ruled rows */
+.rows{border-top:1px solid var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,5vw,80px);
+  padding:clamp(24px,3.5vw,40px) 0;border-bottom:1px solid var(--ink)}
+.row h3{margin:0;font-size:clamp(24px,3vw,36px);line-height:1.05;letter-spacing:-.02em;font-weight:500}
+.row p{margin:0;color:var(--ink);font-size:clamp(15.5px,1.5vw,18px);line-height:1.5;max-width:640px}
+.row p .dim{color:var(--grey)}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,1fr)}
+.stat{padding:0 clamp(16px,3vw,40px)}
+.stat:first-child{padding-left:0}
+.stat+.stat{border-left:1px solid var(--ink)}
+.stat .num{font-size:clamp(56px,8vw,116px);line-height:1;letter-spacing:-.03em;font-weight:500;
+  font-variant-numeric:tabular-nums}
+.stat .cap{margin-top:14px;color:var(--grey);font-size:15px;max-width:280px}
+
+/* app panel */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--ink);flex-wrap:wrap}
+.tabs button{appearance:none;border:0;background:none;cursor:pointer;font:inherit;
+  font-size:clamp(18px,2.4vw,26px);font-weight:500;letter-spacing:-.02em;color:var(--grey);
+  padding:14px clamp(14px,2.5vw,28px) 14px 0;margin-right:clamp(8px,2vw,24px);min-height:52px;
+  border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs button:hover{color:var(--ink)}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
+.panel{padding:clamp(28px,4vw,48px) 0 0}
+.panel[hidden]{display:none}
+.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.panel-head h2{margin:0;font-size:clamp(26px,3.4vw,40px);line-height:1.05;letter-spacing:-.02em;font-weight:500}
+.panel-head p{margin:12px 0 0;color:var(--grey);font-size:16px;max-width:560px;line-height:1.5}
+.status{font-size:13px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;padding-top:8px}
+.status::before{content:"";display:inline-block;width:9px;height:9px;background:var(--ink);margin-right:10px}
+.status.demo::before{background:#fff;border:1px solid var(--ink);width:7px;height:7px}
+
+table{width:100%;border-collapse:collapse;margin-top:clamp(28px,4vw,44px);font-size:16px}
+th{font-size:13px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--grey);
+  text-align:left;padding:0 12px 12px 0;border-bottom:1px solid var(--ink)}
+td{padding:22px 12px 22px 0;border-bottom:1px solid var(--ink);vertical-align:top}
+td.amount,th.amount{text-align:right;padding-right:0}
+.name{font-weight:500;font-size:18px;letter-spacing:-.01em}
+.addr{display:block;color:var(--grey);font-size:14px;margin-top:4px;word-break:break-all}
+.sealed{color:var(--grey);font-size:15px}
+.sealed .handle{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px}
+.big{font-size:clamp(28px,3.6vw,40px);font-weight:500;letter-spacing:-.02em;line-height:1.05;
+  font-variant-numeric:tabular-nums}
+.verified{display:block;color:var(--grey);font-size:14px;margin-top:6px}
+.denied{color:var(--grey);font-size:15px}
+.actions{margin-top:32px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.note{color:var(--grey);font-size:15px;line-height:1.55;margin:24px 0 0;max-width:640px}
+
+/* footer */
+.foot{border-top:1px solid var(--ink);padding:20px 0 0}
+.foot-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,5vw,80px);
+  padding-bottom:clamp(48px,7vw,88px)}
+.foot h3{margin:0 0 16px;font-size:13px;font-weight:500;letter-spacing:.04em;text-transform:uppercase}
+.foot p{margin:0;font-size:15.5px;line-height:1.55;color:var(--ink)}
+.foot .dim{color:var(--grey)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;word-break:break-all}
+.giant{font-size:clamp(52px,11.4vw,168px);line-height:.95;letter-spacing:-.035em;font-weight:500;
+  white-space:nowrap;padding-bottom:clamp(16px,3vw,32px)}
+
+@media (max-width:760px){
+  .wrap{padding:0 18px}
+  h1{max-width:100%;font-size:clamp(34px,10vw,44px)}
+  .hero-sub{grid-template-columns:1fr}
+  .row{grid-template-columns:1fr;gap:12px}
+  .stats{grid-template-columns:1fr}
+  .stat{padding:24px 0}
+  .stat+.stat{border-left:0;border-top:1px solid var(--ink)}
+  .foot-grid{grid-template-columns:1fr}
+  .giant{font-size:13.2vw}
+  th.amount{display:none}
+  thead{display:none}
+  tr{display:block;padding:18px 0;border-bottom:1px solid var(--ink)}
+  td{display:block;padding:0;border-bottom:0}
+  td.amount{text-align:left;padding-top:10px}
+  .btn{width:100%;text-align:center}
+  .hero-cta{align-self:stretch}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand"><a class="wordmark" href="#">KudoSeal</a><span class="netinfo">BSC testnet · chain 97</span></div>
+    <nav aria-label="Links">
+      <a href="app.html">Dashboard →</a>
+      <a href="#demo">Demo</a>
+      <a href="#cara-kerja" data-i18n="navHow">How it works</a>
+      <a href="https://testnet.bscscan.com/address/0x644b01af107ea7c5ddb00f21d844452aa9d0d7ba" target="_blank" rel="noopener" data-i18n="navContract">Contract ↗</a>
+      <span class="lang" role="group" aria-label="Language / Bahasa">
+        <button id="langEn" type="button" onclick="setLang('en')">EN</button><span aria-hidden="true">/</span><button id="langId" type="button" onclick="setLang('id')">ID</button>
+      </span>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="hero-mark" aria-hidden="true">
+      <svg class="mark" viewBox="0 0 128 128" role="presentation">
+        <rect x="0" y="0" width="60" height="60" fill="#000"/>
+        <circle cx="98" cy="30" r="30" fill="#000"/>
+        <rect x="0" y="68" width="128" height="14" fill="#000"/>
+        <rect x="68" y="98" width="60" height="30" fill="#000"/>
+      </svg>
+      <span class="arrow">↗</span>
+    </div>
+    <h1 data-i18n="heroH1">Performance bonuses, sealed on-chain.</h1>
+    <div class="hero-sub">
+      <div>
+        <p data-i18n="heroP1">KudoSeal is a performance-bonus system. Bonuses differ from person to person, so each amount is encrypted with FHE (Fully Homomorphic Encryption) before it reaches the chain — all the public can see is addresses, the number of employees, and batch status.</p>
+        <p data-i18n="heroP2">HR enters the bonus amounts, each employee opens only their own, and the auditor verifies the batch total — without seeing anyone's bonus.</p>
+      </div>
+      <div class="hero-cta">
+        <a class="btn" href="app.html" data-i18n="heroCta">Open the dashboard</a>
+        <a class="textlink" href="#cara-kerja" data-i18n="heroHow">How it works →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" aria-label="Roles">
+    <p class="label" data-i18n-html="rolesLabel">Roles <span>— three parties, three levels of access</span></p>
+    <div class="rows">
+      <div class="row">
+        <h3 data-i18n="roleTreasurer">HR</h3>
+        <p data-i18n-html="role1P">Encrypts amounts in the browser and creates the batch. <span class="dim">Amounts never appear as plaintext on-chain — not even the admin can open an individual amount.</span></p>
+      </div>
+      <div class="row">
+        <h3 data-i18n="roleRecipient">Employee</h3>
+        <p data-i18n-html="role2P">Opens their own amount. <span class="dim">Decryption permission is tied to the employee's address; everyone else's bonus stays locked.</span></p>
+      </div>
+      <div class="row">
+        <h3 data-i18n="roleAuditor">Auditor</h3>
+        <p data-i18n-html="role3P">Verifies the batch total once it is finalized. <span class="dim">Enough to reconcile the funds prepared, with no per-person breakdown.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" aria-label="Numbers">
+    <p class="label" data-i18n-html="statsLabel">Numbers <span>— current status, as it is</span></p>
+    <div class="stats">
+      <div class="stat">
+        <div class="num">6/6</div>
+        <p class="cap" data-i18n="stat1">Local tests passing, including cross-employee access denial.</p>
+      </div>
+      <div class="stat">
+        <div class="num">97</div>
+        <p class="cap" data-i18n="stat2">Chain ID. Bonus amounts encrypted as euint64 (FHE).</p>
+      </div>
+      <div class="stat">
+        <div class="num">0</div>
+        <p class="cap" data-i18n="stat3">Amounts visible in public. This page is still a demo.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="demo" aria-label="Demo">
+    <p class="label" data-i18n-html="demoLabel">Demo <span>— sample data from local tests</span></p>
+
+    <div class="tabs" role="tablist" aria-label="Choose a role">
+      <button id="t0" class="on" role="tab" aria-selected="true" onclick="show(0)" data-i18n="roleTreasurer">HR</button>
+      <button id="t1" role="tab" aria-selected="false" onclick="show(1)" data-i18n="roleRecipient">Employee</button>
+      <button id="t2" role="tab" aria-selected="false" onclick="show(2)" data-i18n="roleAuditor">Auditor</button>
+    </div>
+
+    <section class="panel" id="v0" role="tabpanel">
+      <div class="panel-head">
+        <div>
+          <h2 data-i18n="v0H">Batch #1 — Q4 performance bonuses</h2>
+          <p data-i18n="v0P">Amounts never appear as plaintext on-chain. Not even the admin can open an individual amount.</p>
+        </div>
+        <span class="status ok" data-i18n="statusFinal">Finalized</span>
+      </div>
+      <table>
+        <thead><tr><th data-i18n="thRecipient">Employee</th><th class="amount" data-i18n="thAmount">Bonus</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="name" data-i18n="recA">Employee A</span><span class="addr">0xA1…9f3c</span></td>
+            <td class="amount"><span class="sealed"><span data-i18n="encrypted">Encrypted</span> <span class="handle">0x8f2a…c41d</span></span></td>
+          </tr>
+          <tr>
+            <td><span class="name" data-i18n="recB">Employee B</span><span class="addr">0xB7…02e8</span></td>
+            <td class="amount"><span class="sealed"><span data-i18n="encrypted">Encrypted</span> <span class="handle">0x51be…77a0</span></span></td>
+          </tr>
+          <tr>
+            <td><span class="name" data-i18n="totalBatch">Batch total</span><span class="addr" data-i18n="totalBatchSub">summed on-chain while still encrypted</span></td>
+            <td class="amount"><span class="sealed"><span data-i18n="encrypted">Encrypted</span> <span class="handle">0x77d1…aa02</span></span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="actions">
+        <button class="btn" disabled data-i18n="btnCreate">Create new batch</button>
+      </div>
+      <p class="note" data-i18n="v0Note">Sample data from local tests. The real flow is in the dashboard — connect a wallet there to create a batch.</p>
+    </section>
+
+    <section class="panel" id="v1" role="tabpanel" hidden>
+      <div class="panel-head">
+        <div>
+          <h2 data-i18n="v1H">Hello, Employee A</h2>
+          <p data-i18n="v1P">Decryption permission is tied to your address. Everyone else's bonus stays locked for you.</p>
+        </div>
+        <span class="status demo" data-i18n="statusDemo">Demo mode</span>
+      </div>
+      <table>
+        <thead><tr><th data-i18n="thAmount">Bonus</th><th class="amount" data-i18n="thValue">Value</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="name" data-i18n="mineLabel">Your bonus</span><span class="addr">0xA1…9f3c</span></td>
+            <td class="amount" id="mine"><span class="sealed"><span data-i18n="encrypted">Encrypted</span> <span class="handle">0x8f2a…c41d</span></span></td>
+          </tr>
+          <tr>
+            <td><span class="name" data-i18n="otherLabel">Employee B's bonus</span><span class="addr">0xB7…02e8</span></td>
+            <td class="amount"><span class="denied" data-i18n="deniedOther">Cannot be opened — not yours</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="actions">
+        <button class="btn" id="btnMine" onclick="decryptMine()" data-i18n="btnMine">Reveal my bonus</button>
+      </div>
+      <p class="note" data-i18n="v1Note">In local tests, employee A cannot open B's bonus and outsiders are denied. All eight tests pass, including the one-transaction mass send.</p>
+    </section>
+
+    <section class="panel" id="v2" role="tabpanel" hidden>
+      <div class="panel-head">
+        <div>
+          <h2 data-i18n="roleAuditor">Auditor</h2>
+          <p data-i18n="v2P">Once a batch is finalized, the auditor receives permission to open the total only. Enough to verify, with no per-person breakdown.</p>
+        </div>
+        <span class="status ok" data-i18n="statusTotalOnly">Total access only</span>
+      </div>
+      <table>
+        <thead><tr><th data-i18n="thChecked">What is checked</th><th class="amount" data-i18n="thValue">Value</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="name" data-i18n="totalLabel">Batch #1 total</span><span class="addr" data-i18n="totalSub">2 employees, finalized</span></td>
+            <td class="amount" id="total"><span class="sealed"><span data-i18n="encrypted">Encrypted</span> <span class="handle">0x77d1…aa02</span></span></td>
+          </tr>
+          <tr>
+            <td><span class="name" data-i18n="detailLabel">Per-employee breakdown</span><span class="addr" data-i18n="detailSub">no access</span></td>
+            <td class="amount"><span class="denied" data-i18n="deniedDetail">Not visible</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="actions">
+        <button class="btn" id="btnTotal" onclick="decryptTotal()" data-i18n="btnTotal">Reveal batch total</button>
+      </div>
+      <p class="note" data-i18n="v2Note">The revealed total can be reconciled against the bonus budget HR prepared, without opening a single individual bonus.</p>
+    </section>
+  </section>
+
+  <section class="block" id="cara-kerja" aria-label="How it works">
+    <p class="label" data-i18n-html="howLabel">How it works <span>— from encryption to verification</span></p>
+    <div class="rows">
+      <div class="row">
+        <h3 data-i18n="step1H">01 Encrypt</h3>
+        <p data-i18n-html="step1P">HR encrypts bonus amounts in the browser before sending. <span class="dim">What reaches the chain is euint64 ciphertext, not a bonus figure.</span></p>
+      </div>
+      <div class="row">
+        <h3 data-i18n="step2H">02 Encrypted sum</h3>
+        <p data-i18n-html="step2P">The contract adds the amounts while they are still encrypted. <span class="dim">The batch total forms without a single amount being opened.</span></p>
+      </div>
+      <div class="row">
+        <h3 data-i18n="step3H">03 Per-address permission</h3>
+        <p data-i18n-html="step3P">Reveal permission is set per address: employees for their own bonus, the auditor for the total once the batch is done. <span class="dim">The dashboard runs this exact flow.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="foot-grid">
+      <div>
+        <h3 data-i18n="footContractH">Contract</h3>
+        <p><a href="https://testnet.bscscan.com/address/0x644b01af107ea7c5ddb00f21d844452aa9d0d7ba" target="_blank" rel="noopener" data-i18n="footContractLink">View on BscScan ↗</a><br>
+        <span class="mono dim">0x644b01af107ea7c5ddb00f21d844452aa9d0d7ba</span></p>
+      </div>
+      <div>
+        <h3 data-i18n="footNetH">Encryption</h3>
+        <p data-i18n-html="footNetP">euint64 (FHE)<br><span class="dim">Official Zama relayer preset.</span></p>
+      </div>
+      <div>
+        <h3 data-i18n="footStatusH">Status</h3>
+        <p data-i18n-html="footStatusP">Demo<br><span class="dim">Dashboard wired to the contract via the Zama SDK; this page shows sample data.</span></p>
+      </div>
+    </div>
+    <div class="giant" aria-hidden="true">KudoSeal</div>
+  </footer>
+
+</div>
+<script>
+var I18N = {
+  en: {
+    title: "KudoSeal — Performance bonuses, sealed on-chain",
+    metaDesc: "KudoSeal — performance bonuses, sealed on-chain. Bonus amounts are FHE-encrypted; employees open only their own, auditors verify the batch total.",
+    navHow: "How it works", navContract: "Contract ↗",
+    heroH1: "Performance bonuses, sealed on-chain.",
+    heroP1: "KudoSeal is a performance-bonus system. Bonuses differ from person to person, so each amount is encrypted with FHE (Fully Homomorphic Encryption) before it reaches the chain — all the public can see is addresses, the number of employees, and batch status.",
+    heroP2: "HR mass-sends USD bonuses (USDC/USDT denomination) in one transaction — a different encrypted amount per employee, names kept in the dashboard only. Each employee opens only their own, and the auditor verifies the batch total.",
+    heroCta: "Open the dashboard", heroHow: "How it works →",
+    rolesLabel: 'Roles <span>— three parties, three levels of access</span>',
+    roleTreasurer: "HR", roleRecipient: "Employee", roleAuditor: "Auditor",
+    role1P: 'Encrypts amounts in the browser and creates the batch. <span class="dim">Amounts never appear as plaintext on-chain — not even the admin can open an individual amount.</span>',
+    role2P: 'Opens their own amount. <span class="dim">Decryption permission is tied to the employee\'s address; everyone else\'s bonus stays locked.</span>',
+    role3P: 'Verifies the batch total once it is finalized. <span class="dim">Enough to reconcile the funds prepared, with no per-person breakdown.</span>',
+    statsLabel: 'Numbers <span>— current status, as it is</span>',
+    stat1: "Local tests passing, including cross-employee access denial.",
+    stat2: "Chain ID. Bonus amounts encrypted as euint64 (FHE).",
+    stat3: "Amounts visible in public. The dashboard is wired to the contract.",
+    demoLabel: 'Demo <span>— sample data from local tests</span>',
+    v0H: "Batch #1 — Q4 performance bonuses",
+    v0P: "Amounts never appear as plaintext on-chain. Not even the admin can open an individual amount.",
+    statusFinal: "Finalized", thRecipient: "Employee", thAmount: "Bonus", thValue: "Value",
+    recA: "Employee A", recB: "Employee B", encrypted: "Encrypted",
+    totalBatch: "Batch total", totalBatchSub: "summed on-chain while still encrypted",
+    btnCreate: "Create new batch",
+    v0Note: "Sample data from local tests. The real flow is in the dashboard — connect a wallet there to create a batch.",
+    v1H: "Hello, Employee A",
+    v1P: "Decryption permission is tied to your address. Everyone else's bonus stays locked for you.",
+    statusDemo: "Demo mode", mineLabel: "Your bonus", otherLabel: "Employee B's bonus",
+    deniedOther: "Cannot be opened — not yours",
+    btnMine: "Reveal my bonus", btnMineDone: "Bonus revealed",
+    mineVerified: "Only you can see this",
+    v1Note: "In local tests, employee A cannot open B's bonus and outsiders are denied. All eight tests pass, including the one-transaction mass send.",
+    v2P: "Once a batch is finalized, the auditor receives permission to open the total only. Enough to verify, with no per-person breakdown.",
+    statusTotalOnly: "Total access only", thChecked: "What is checked",
+    totalLabel: "Batch #1 total", totalSub: "2 employees, finalized",
+    detailLabel: "Per-employee breakdown", detailSub: "no access",
+    deniedDetail: "Not visible",
+    btnTotal: "Reveal batch total", btnTotalDone: "Total revealed",
+    totalVerified: "Total matches",
+    v2Note: "The revealed total can be reconciled against the bonus budget HR prepared, without opening a single individual bonus.",
+    howLabel: 'How it works <span>— from encryption to verification</span>',
+    step1H: "01 Encrypt",
+    step1P: 'HR encrypts bonus amounts in the browser before sending. <span class="dim">What reaches the chain is euint64 ciphertext, not a bonus figure.</span>',
+    step2H: "02 Encrypted sum",
+    step2P: 'The contract adds the amounts while they are still encrypted. <span class="dim">The batch total forms without a single amount being opened.</span>',
+    step3H: "03 Per-address permission",
+    step3P: 'Reveal permission is set per address: employees for their own bonus, the auditor for the total once the batch is done. <span class="dim">The dashboard runs this exact flow.</span>',
+    footContractH: "Contract", footContractLink: "View on BscScan ↗",
+    footNetH: "Encryption",
+    footNetP: 'euint64 (FHE)<br><span class="dim">Official Zama relayer preset.</span>',
+    footStatusH: "Status",
+    footStatusP: 'Demo<br><span class="dim">Dashboard wired to the contract via the Zama SDK; this page shows sample data.</span>'
+  },
+  id: {
+    title: "KudoSeal — Bonus performa, tersegel on-chain",
+    metaDesc: "KudoSeal — bonus performa, tersegel on-chain. Nominal bonus terenkripsi FHE; karyawan membuka bonusnya sendiri, auditor memverifikasi total batch.",
+    navHow: "Cara kerja", navContract: "Kontrak ↗",
+    heroH1: "Bonus performa, tersegel on-chain.",
+    heroP1: "KudoSeal adalah sistem insentif karyawan performa bagus. Nominal bonus beda-beda per orang, jadi tiap nominal terenkripsi dengan FHE (Fully Homomorphic Encryption) sebelum masuk chain — yang terlihat publik hanya alamat, jumlah karyawan, dan status batch.",
+    heroP2: "HR mengirim bonus USD (denominasi USDC/USDT) secara massal dalam satu transaksi — nominal terenkripsi beda per karyawan, nama hanya di dashboard. Tiap karyawan membuka bonusnya sendiri, auditor memverifikasi total batch.",
+    heroCta: "Buka dashboard", heroHow: "Cara kerja →",
+    rolesLabel: 'Peran <span>— tiga pihak, tiga tingkat akses</span>',
+    roleTreasurer: "HR", roleRecipient: "Karyawan", roleAuditor: "Auditor",
+    role1P: 'Mengenkripsi nominal di browser dan membuat batch. <span class="dim">Nominal tidak pernah tampil sebagai teks biasa di chain — admin pun tidak bisa membuka nominal individu.</span>',
+    role2P: 'Membuka nominalnya sendiri. <span class="dim">Izin decrypt melekat pada alamat karyawan; bonus orang lain tetap terkunci.</span>',
+    role3P: 'Memverifikasi total batch setelah finalized. <span class="dim">Cukup untuk mencocokkan dana yang disiapkan, tanpa rincian per orang.</span>',
+    statsLabel: 'Angka <span>— status saat ini, apa adanya</span>',
+    stat1: "Test lokal lolos, termasuk penolakan akses antar karyawan.",
+    stat2: "Chain ID. Enkripsi nominal bonus euint64 (FHE).",
+    stat3: "Nominal yang tampil publik. Dashboard-nya tersambung ke kontrak.",
+    demoLabel: 'Demo <span>— data contoh dari test lokal</span>',
+    v0H: "Batch #1 — Bonus performa Q4",
+    v0P: "Nominal tidak pernah tampil sebagai teks biasa di chain. Admin pun tidak bisa membuka nominal individu.",
+    statusFinal: "Finalized", thRecipient: "Karyawan", thAmount: "Bonus", thValue: "Nilai",
+    recA: "Karyawan A", recB: "Karyawan B", encrypted: "Terenkripsi",
+    totalBatch: "Total batch", totalBatchSub: "dijumlahkan on-chain dalam keadaan terenkripsi",
+    btnCreate: "Buat batch baru",
+    v0Note: "Data contoh dari test lokal. Alur aslinya ada di dashboard — hubungkan wallet di sana untuk membuat batch.",
+    v1H: "Halo, Karyawan A",
+    v1P: "Izin decrypt melekat pada alamatmu. Bonus orang lain tetap terkunci untukmu.",
+    statusDemo: "Mode demo", mineLabel: "Bonus kamu", otherLabel: "Bonus Karyawan B",
+    deniedOther: "Tidak bisa dibuka — bukan milikmu",
+    btnMine: "Buka bonus saya", btnMineDone: "Bonus sudah terbuka",
+    mineVerified: "Hanya kamu yang melihat ini",
+    v1Note: "Di test lokal, karyawan A tidak bisa membuka bonus B dan pihak luar ditolak. Kedelapan test lolos, termasuk mass send satu transaksi.",
+    v2P: "Setelah batch finalized, auditor hanya menerima izin membuka total. Cukup untuk verifikasi, tanpa rincian per orang.",
+    statusTotalOnly: "Akses total saja", thChecked: "Yang diperiksa",
+    totalLabel: "Total Batch #1", totalSub: "2 karyawan, finalized",
+    detailLabel: "Rincian per karyawan", detailSub: "tidak ada akses",
+    deniedDetail: "Tidak terlihat",
+    btnTotal: "Buka total batch", btnTotalDone: "Total sudah terbuka",
+    totalVerified: "Total cocok",
+    v2Note: "Total yang terbuka bisa dicocokkan dengan anggaran bonus yang disiapkan HR, tanpa membuka satu pun bonus individu.",
+    howLabel: 'Cara kerja <span>— alur enkripsi sampai verifikasi</span>',
+    step1H: "01 Mass send terenkripsi",
+    step1P: 'HR mengenkripsi nominal bonus di browser sebelum dikirim. <span class="dim">Yang masuk chain adalah ciphertext euint64, bukan angka bonus.</span>',
+    step2H: "02 Jumlah terenkripsi",
+    step2P: 'Kontrak menjumlahkan nominal dalam keadaan terenkripsi. <span class="dim">Total batch terbentuk tanpa satu pun nominal dibuka.</span>',
+    step3H: "03 Izin per alamat",
+    step3P: 'Izin buka diatur per alamat: karyawan untuk bonusnya, auditor untuk total setelah batch selesai. <span class="dim">Dashboard menjalankan alur persis ini.</span>',
+    footContractH: "Kontrak", footContractLink: "Lihat di BscScan ↗",
+    footNetH: "Enkripsi",
+    footNetP: 'euint64 (FHE)<br><span class="dim">Preset relayer resmi Zama.</span>',
+    footStatusH: "Status",
+    footStatusP: 'Demo<br><span class="dim">Dashboard tersambung ke kontrak via SDK Zama; halaman ini menampilkan data contoh.</span>'
+  }
+};
+var lang = 'en';
+var mineOpened = false, totalOpened = false;
+function t(key){ return I18N[lang][key] || I18N.en[key] || key; }
+function setLang(l){
+  lang = (l === 'id') ? 'id' : 'en';
+  try { localStorage.setItem('kudoseal-lang', lang); } catch(e){}
+  applyLang();
+}
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.title = t('title');
+  var meta = document.querySelector('meta[name="description"]');
+  if (meta) meta.setAttribute('content', t('metaDesc'));
+  document.querySelectorAll('[data-i18n]').forEach(function(el){
+    el.textContent = t(el.getAttribute('data-i18n'));
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(function(el){
+    el.innerHTML = t(el.getAttribute('data-i18n-html'));
+  });
+  var en = document.getElementById('langEn'), id = document.getElementById('langId');
+  en.classList.toggle('on', lang === 'en');
+  id.classList.toggle('on', lang === 'id');
+  en.setAttribute('aria-pressed', lang === 'en');
+  id.setAttribute('aria-pressed', lang === 'id');
+  if (mineOpened) renderMine();
+  if (totalOpened) renderTotal();
+}
+function show(i){
+  for(let k=0;k<3;k++){
+    const on=k===i;
+    document.getElementById('v'+k).hidden=!on;
+    const t=document.getElementById('t'+k);
+    t.classList.toggle('on',on);
+    t.setAttribute('aria-selected',on);
+  }
+}
+function renderMine(){
+  document.getElementById('mine').innerHTML=
+    '<span class="big">$450.00</span><span class="verified">'+t('mineVerified')+'</span>';
+  const b=document.getElementById('btnMine');
+  b.disabled=true;b.textContent=t('btnMineDone');
+}
+function decryptMine(){ mineOpened=true; renderMine(); }
+function renderTotal(){
+  document.getElementById('total').innerHTML=
+    '<span class="big">$775.00</span><span class="verified">'+t('totalVerified')+'</span>';
+  const b=document.getElementById('btnTotal');
+  b.disabled=true;b.textContent=t('btnTotalDone');
+}
+function decryptTotal(){ totalOpened=true; renderTotal(); }
+(function(){
+  var saved = null;
+  try { saved = localStorage.getItem('kudoseal-lang'); } catch(e){}
+  lang = (saved === 'id' || saved === 'en') ? saved : 'en';
+  applyLang();
+})();
+</script>
+</body>
+</html>

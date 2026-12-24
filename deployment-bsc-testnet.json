@@ -1,0 +1,28 @@
+{
+  "network": "bsc-testnet",
+  "chainId": 97,
+  "contractName": "KudoSeal",
+  "contract": "0x644b01af107ea7c5ddb00f21d844452aa9d0d7ba",
+  "tx": "0x1d2d8d2e4e50760a7da0658cb8dd9d18a54b35c20c596db98b969a992743c399",
+  "deployer": "0xf9916ea0cDbad7F48cdD910921024D4B1e0354a7",
+  "gasUsed": "2044058",
+  "deployedAt": "2026-12-24T04:21:17.396Z",
+  "history": [
+    {
+      "contract": "0x0b8e65df37c68400574d79f50e562aa49bd8ef6f",
+      "tx": "0x23f8d17cf9ad46faa6a2176caa852c03291dd86d572a7316e81bd00d0f4847e8",
+      "deployer": "0xf9916ea0cDbad7F48cdD910921024D4B1e0354a7",
+      "gasUsed": "1738767",
+      "deployedAt": "2026-12-17T03:25:43.150Z",
+      "note": "GajiRahasia (pre-rename)"
+    },
+    {
+      "contract": "0xeeef633682d65060141a5e0fda2babf3e17ba030",
+      "tx": "0xe8401bb78562edf908266af606d3623596ab6be376686474f5c295566da3a397",
+      "deployer": "0xf9916ea0cDbad7F48cdD910921024D4B1e0354a7",
+      "gasUsed": "1738767",
+      "deployedAt": "2026-12-24T04:04:32.099Z",
+      "note": "KudoSeal (pre-mass-sender)"
+    }
+  ]
+}
