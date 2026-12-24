@@ -1,16 +1,31 @@
 # KudoSeal
 
-Performance bonuses, sealed on-chain. Confidential employee incentives on BNB Smart Chain testnet, powered by Zama FHE.
+**Performance bonuses, sealed on-chain.**
+
+A salary is a band. A performance bonus is a verdict — two people, same
+job, one gets $450 and the other $325. That difference is exactly what
+no company wants on a public ledger or in a leaked spreadsheet, and it
+is why bonuses live in locked HR files instead of on-chain.
+
+KudoSeal breaks that wall with Zama FHE on BNB Smart Chain. HR
+mass-sends a whole bonus batch in **one transaction** — a different
+encrypted USD amount per employee (USDC/USDT denomination), names kept
+in the HR dashboard only, never on-chain. Each employee decrypts
+exactly one number: their own bonus. An auditor decrypts only the
+batch total, proving the batch matches the approved budget without
+seeing what anyone got. Even the admin gets no decrypt access to
+individual amounts after sending. Trying to open a colleague's bonus
+is rejected by the protocol's ACL, not by a policy page.
+
+**Proven live on BSC testnet:** batch #1 mass-sent $450.00 + $325.00
+in one transaction; each employee decrypted only their own bonus via
+the Zama relayer; the auditor decrypted the $775.00 total; employee A
+decrypting B was ACL-denied. Local FHEVM mock suite: **8/8 tests
+passing**. Evidence: `submission/smoke-test-evidence.md`.
+
 Built for the BNB Privacy Hackathon (Zama track, Dec 2026 – Jan 2027).
 
-**Live demo:** https://mavrkz.github.io/kudoseal/ · **Dashboard:** https://mavrkz.github.io/kudoseal/app.html
-
-Performance bonuses differ from person to person, and that difference is
-sensitive. On a public chain every amount is visible to everyone. KudoSeal
-keeps each bonus encrypted end-to-end: HR registers employees with
-encrypted bonus amounts, the contract accumulates an encrypted batch
-total, and each employee can decrypt only their own bonus. An optional
-auditor can verify the batch total without seeing individual bonuses.
+**Live demo:** https://mavrkz.github.io/kudoseal/ · **Dashboard:** https://mavrkz.github.io/kudoseal/app.html · **Contract (BSC testnet):** `0x644b01af107ea7c5ddb00f21d844452aa9d0d7ba`
 
 ## Architecture
 
