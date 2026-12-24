@@ -3,6 +3,8 @@
 Performance bonuses, sealed on-chain. Confidential employee incentives on BNB Smart Chain testnet, powered by Zama FHE.
 Built for the BNB Privacy Hackathon (Zama track, Dec 2026 – Jan 2027).
 
+**Live demo:** https://mavrkz.github.io/kudoseal/ · **Dashboard:** https://mavrkz.github.io/kudoseal/app.html
+
 Performance bonuses differ from person to person, and that difference is
 sensitive. On a public chain every amount is visible to everyone. KudoSeal
 keeps each bonus encrypted end-to-end: HR registers employees with
