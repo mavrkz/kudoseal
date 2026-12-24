@@ -112,6 +112,19 @@ td.amount,th.amount{text-align:right;padding-right:0}
 .actions{margin-top:32px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
 .note{color:var(--grey);font-size:15px;line-height:1.55;margin:24px 0 0;max-width:640px}
 
+
+/* live demo */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ink);border-left:1px solid var(--ink)}
+.steps button{appearance:none;border:0;border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);background:#fff;cursor:pointer;font:inherit;text-align:left;padding:18px;min-height:96px;color:var(--grey)}
+.steps button .n{display:block;font-size:13px;letter-spacing:.04em;margin-bottom:8px}
+.steps button .t{display:block;font-size:clamp(17px,2vw,22px);font-weight:500;letter-spacing:-.02em;line-height:1.1}
+.steps button:hover{color:var(--ink)}
+.steps button.on{background:var(--ink);color:#fff}
+.livepanel{padding:clamp(28px,4vw,48px) 0 0}
+.livepanel[hidden]{display:none}
+.proof{display:flex;gap:20px;flex-wrap:wrap;margin-top:28px;font-size:15px}
+@media (max-width:760px){.steps{grid-template-columns:1fr 1fr}.steps button{min-height:84px;padding:14px}}
+
 /* footer */
 .foot{border-top:1px solid var(--ink);padding:20px 0 0}
 .foot-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,5vw,80px);
@@ -219,99 +232,73 @@ td.amount,th.amount{text-align:right;padding-right:0}
     </div>
   </section>
 
-  <section class="block" id="demo" aria-label="Demo">
-    <p class="label" data-i18n-html="demoLabel">Demo <span>— sample data from local tests</span></p>
-
-    <div class="tabs" role="tablist" aria-label="Choose a role">
-      <button id="t0" class="on" role="tab" aria-selected="true" onclick="show(0)" data-i18n="roleTreasurer">HR</button>
-      <button id="t1" role="tab" aria-selected="false" onclick="show(1)" data-i18n="roleRecipient">Employee</button>
-      <button id="t2" role="tab" aria-selected="false" onclick="show(2)" data-i18n="roleAuditor">Auditor</button>
+  <section class="block" id="demo" aria-label="Live demo">
+    <p class="label" data-i18n-html="demoLabel">Live demo <span>— replay of batch #1 on BSC testnet, 24 Dec 2026</span></p>
+    <div class="steps" role="tablist" aria-label="Live demo steps">
+      <button id="ls0" class="on" role="tab" aria-selected="true" onclick="liveShow(0)"><span class="n">01</span><span class="t" data-i18n="liveS1">HR mass-sends</span></button>
+      <button id="ls1" role="tab" aria-selected="false" onclick="liveShow(1)"><span class="n">02</span><span class="t" data-i18n="liveS2">Employee A opens</span></button>
+      <button id="ls2" role="tab" aria-selected="false" onclick="liveShow(2)"><span class="n">03</span><span class="t" data-i18n="liveS3">Employee B opens</span></button>
+      <button id="ls3" role="tab" aria-selected="false" onclick="liveShow(3)"><span class="n">04</span><span class="t" data-i18n="liveS4">Auditor verifies</span></button>
     </div>
 
-    <section class="panel" id="v0" role="tabpanel">
-      <div class="panel-head">
-        <div>
-          <h2 data-i18n="v0H">Batch #1 — Q4 performance bonuses</h2>
-          <p data-i18n="v0P">Amounts never appear as plaintext on-chain. Not even the admin can open an individual amount.</p>
-        </div>
-        <span class="status ok" data-i18n="statusFinal">Finalized</span>
-      </div>
-      <table>
-        <thead><tr><th data-i18n="thRecipient">Employee</th><th class="amount" data-i18n="thAmount">Bonus</th></tr></thead>
-        <tbody>
-          <tr>
-            <td><span class="name" data-i18n="recA">Employee A</span><span class="addr">0xA1…9f3c</span></td>
-            <td class="amount"><span class="sealed"><span data-i18n="encrypted">Encrypted</span> <span class="handle">0x8f2a…c41d</span></span></td>
-          </tr>
-          <tr>
-            <td><span class="name" data-i18n="recB">Employee B</span><span class="addr">0xB7…02e8</span></td>
-            <td class="amount"><span class="sealed"><span data-i18n="encrypted">Encrypted</span> <span class="handle">0x51be…77a0</span></span></td>
-          </tr>
-          <tr>
-            <td><span class="name" data-i18n="totalBatch">Batch total</span><span class="addr" data-i18n="totalBatchSub">summed on-chain while still encrypted</span></td>
-            <td class="amount"><span class="sealed"><span data-i18n="encrypted">Encrypted</span> <span class="handle">0x77d1…aa02</span></span></td>
-          </tr>
-        </tbody>
-      </table>
-      <div class="actions">
-        <button class="btn" disabled data-i18n="btnCreate">Create new batch</button>
-      </div>
-      <p class="note" data-i18n="v0Note">Sample data from local tests. The real flow is in the dashboard — connect a wallet there to create a batch.</p>
+    <section class="livepanel" id="lv0" role="tabpanel">
+      <div class="panel-head"><div>
+        <h2 data-i18n="live1H">One transaction. Two sealed bonuses.</h2>
+        <p data-i18n="live1P">HR sent $450 and $325 in a single addRecipients call. On-chain, both amounts are ciphertext — names never left the dashboard.</p>
+      </div><span class="status ok" data-i18n="statusFinal">Finalized</span></div>
+      <table><thead><tr><th data-i18n="thRecipient">Employee</th><th class="amount" data-i18n="thAmount">Bonus</th></tr></thead><tbody>
+        <tr><td><span class="name" data-i18n="recA">Employee A</span><span class="addr">0xE02D…5C9C</span></td>
+        <td class="amount"><span class="sealed" data-i18n="sealedWord">Sealed</span></td></tr>
+        <tr><td><span class="name" data-i18n="recB">Employee B</span><span class="addr">0xcD7F…49e3</span></td>
+        <td class="amount"><span class="sealed" data-i18n="sealedWord">Sealed</span></td></tr>
+      </tbody></table>
     </section>
 
-    <section class="panel" id="v1" role="tabpanel" hidden>
-      <div class="panel-head">
-        <div>
-          <h2 data-i18n="v1H">Hello, Employee A</h2>
-          <p data-i18n="v1P">Decryption permission is tied to your address. Everyone else's bonus stays locked for you.</p>
-        </div>
-        <span class="status demo" data-i18n="statusDemo">Demo mode</span>
-      </div>
-      <table>
-        <thead><tr><th data-i18n="thAmount">Bonus</th><th class="amount" data-i18n="thValue">Value</th></tr></thead>
-        <tbody>
-          <tr>
-            <td><span class="name" data-i18n="mineLabel">Your bonus</span><span class="addr">0xA1…9f3c</span></td>
-            <td class="amount" id="mine"><span class="sealed"><span data-i18n="encrypted">Encrypted</span> <span class="handle">0x8f2a…c41d</span></span></td>
-          </tr>
-          <tr>
-            <td><span class="name" data-i18n="otherLabel">Employee B's bonus</span><span class="addr">0xB7…02e8</span></td>
-            <td class="amount"><span class="denied" data-i18n="deniedOther">Cannot be opened — not yours</span></td>
-          </tr>
-        </tbody>
-      </table>
-      <div class="actions">
-        <button class="btn" id="btnMine" onclick="decryptMine()" data-i18n="btnMine">Reveal my bonus</button>
-      </div>
-      <p class="note" data-i18n="v1Note">In local tests, employee A cannot open B's bonus and outsiders are denied. All eight tests pass, including the one-transaction mass send.</p>
+    <section class="livepanel" id="lv1" role="tabpanel" hidden>
+      <div class="panel-head"><div>
+        <h2 data-i18n="live2H">Employee A opens only their own.</h2>
+        <p data-i18n="live2P">Decrypted through the official Zama relayer with an EIP-712 permit from A's wallet.</p>
+      </div><span class="status ok" data-i18n="liveDecrypted">Decrypted</span></div>
+      <table><tbody>
+        <tr><td><span class="name" data-i18n="mineLabel">Your bonus</span><span class="addr">0xE02D…5C9C</span></td>
+        <td class="amount"><span class="big">$450.00</span><span class="verified" data-i18n="mineVerified">Only you can see this</span></td></tr>
+        <tr><td><span class="name" data-i18n="otherLabel">Employee B's bonus</span><span class="addr">0xcD7F…49e3</span></td>
+        <td class="amount"><span class="denied" data-i18n="deniedAcl">ACL-denied — not yours</span></td></tr>
+      </tbody></table>
     </section>
 
-    <section class="panel" id="v2" role="tabpanel" hidden>
-      <div class="panel-head">
-        <div>
-          <h2 data-i18n="roleAuditor">Auditor</h2>
-          <p data-i18n="v2P">Once a batch is finalized, the auditor receives permission to open the total only. Enough to verify, with no per-person breakdown.</p>
-        </div>
-        <span class="status ok" data-i18n="statusTotalOnly">Total access only</span>
-      </div>
-      <table>
-        <thead><tr><th data-i18n="thChecked">What is checked</th><th class="amount" data-i18n="thValue">Value</th></tr></thead>
-        <tbody>
-          <tr>
-            <td><span class="name" data-i18n="totalLabel">Batch #1 total</span><span class="addr" data-i18n="totalSub">2 employees, finalized</span></td>
-            <td class="amount" id="total"><span class="sealed"><span data-i18n="encrypted">Encrypted</span> <span class="handle">0x77d1…aa02</span></span></td>
-          </tr>
-          <tr>
-            <td><span class="name" data-i18n="detailLabel">Per-employee breakdown</span><span class="addr" data-i18n="detailSub">no access</span></td>
-            <td class="amount"><span class="denied" data-i18n="deniedDetail">Not visible</span></td>
-          </tr>
-        </tbody>
-      </table>
-      <div class="actions">
-        <button class="btn" id="btnTotal" onclick="decryptTotal()" data-i18n="btnTotal">Reveal batch total</button>
-      </div>
-      <p class="note" data-i18n="v2Note">The revealed total can be reconciled against the bonus budget HR prepared, without opening a single individual bonus.</p>
+    <section class="livepanel" id="lv2" role="tabpanel" hidden>
+      <div class="panel-head"><div>
+        <h2 data-i18n="live3H">Employee B opens a different number.</h2>
+        <p data-i18n="live3P">Same batch, different amount, same seal. Neither employee can see the other's bonus.</p>
+      </div><span class="status ok" data-i18n="liveDecrypted">Decrypted</span></div>
+      <table><tbody>
+        <tr><td><span class="name" data-i18n="recB">Employee B</span><span class="addr">0xcD7F…49e3</span></td>
+        <td class="amount"><span class="big">$325.00</span><span class="verified" data-i18n="mineVerified">Only you can see this</span></td></tr>
+        <tr><td><span class="name" data-i18n="recA">Employee A</span><span class="addr">0xE02D…5C9C</span></td>
+        <td class="amount"><span class="denied" data-i18n="deniedAcl">ACL-denied — not yours</span></td></tr>
+      </tbody></table>
     </section>
+
+    <section class="livepanel" id="lv3" role="tabpanel" hidden>
+      <div class="panel-head"><div>
+        <h2 data-i18n="live4H">The auditor sees the total. Nothing else.</h2>
+        <p data-i18n="live4P">The contract summed the bonuses while encrypted. Finance reconciles $775.00 without learning who got what.</p>
+      </div><span class="status ok" data-i18n="statusTotalOnly">Total access only</span></div>
+      <table><tbody>
+        <tr><td><span class="name" data-i18n="totalLabel">Batch #1 total</span><span class="addr">0x3c81…545e0</span></td>
+        <td class="amount"><span class="big">$775.00</span><span class="verified" data-i18n="totalVerified">Total matches</span></td></tr>
+        <tr><td><span class="name" data-i18n="detailLabel">Per-employee breakdown</span><span class="addr" data-i18n="detailSub">no access</span></td>
+        <td class="amount"><span class="denied" data-i18n="deniedDetail">Not visible</span></td></tr>
+      </tbody></table>
+    </section>
+
+    <div class="proof">
+      <a href="https://testnet.bscscan.com/tx/0xc49351a782bf851316c07a29e3a9c16ceec21e3b7f48a77e9253fc076c94e5e1" target="_blank" rel="noopener" data-i18n="liveTx">Mass-send transaction ↗</a>
+      <a href="https://testnet.bscscan.com/address/0x644b01af107ea7c5ddb00f21d844452aa9d0d7ba" target="_blank" rel="noopener" data-i18n="liveContract">Contract on BscScan ↗</a>
+      <a href="app.html" data-i18n="liveTry">Try it with your wallet →</a>
+    </div>
+    <p class="note" data-i18n="liveNote">Honest label: this is a replay of the real batch #1 smoke test on BSC testnet — clicking steps sends no new transaction. The dashboard runs the live flow with your own wallet.</p>
   </section>
 
   <section class="block" id="cara-kerja" aria-label="How it works">
@@ -371,7 +358,20 @@ var I18N = {
     stat1: "Local tests passing, including cross-employee access denial.",
     stat2: "Chain ID. Bonus amounts encrypted as euint64 (FHE).",
     stat3: "Amounts visible in public. The dashboard is wired to the contract.",
-    demoLabel: 'Demo <span>— sample data from local tests</span>',
+    demoLabel: 'Live demo <span>— replay of batch #1 on BSC testnet, 24 Dec 2026</span>',
+    liveS1: "HR mass-sends", liveS2: "Employee A opens", liveS3: "Employee B opens", liveS4: "Auditor verifies",
+    live1H: "One transaction. Two sealed bonuses.",
+    live1P: "HR sent $450 and $325 in a single addRecipients call. On-chain, both amounts are ciphertext — names never left the dashboard.",
+    sealedWord: "Sealed", liveDecrypted: "Decrypted",
+    live2H: "Employee A opens only their own.",
+    live2P: "Decrypted through the official Zama relayer with an EIP-712 permit from A's wallet.",
+    deniedAcl: "ACL-denied — not yours",
+    live3H: "Employee B opens a different number.",
+    live3P: "Same batch, different amount, same seal. Neither employee can see the other's bonus.",
+    live4H: "The auditor sees the total. Nothing else.",
+    live4P: "The contract summed the bonuses while encrypted. Finance reconciles $775.00 without learning who got what.",
+    liveTx: "Mass-send transaction ↗", liveContract: "Contract on BscScan ↗", liveTry: "Try it with your wallet →",
+    liveNote: "Honest label: this is a replay of the real batch #1 smoke test on BSC testnet — clicking steps sends no new transaction. The dashboard runs the live flow with your own wallet.",
     v0H: "Batch #1 — Q4 performance bonuses",
     v0P: "Amounts never appear as plaintext on-chain. Not even the admin can open an individual amount.",
     statusFinal: "Finalized", thRecipient: "Employee", thAmount: "Bonus", thValue: "Value",
@@ -424,7 +424,20 @@ var I18N = {
     stat1: "Test lokal lolos, termasuk penolakan akses antar karyawan.",
     stat2: "Chain ID. Enkripsi nominal bonus euint64 (FHE).",
     stat3: "Nominal yang tampil publik. Dashboard-nya tersambung ke kontrak.",
-    demoLabel: 'Demo <span>— data contoh dari test lokal</span>',
+    demoLabel: 'Demo langsung <span>— putar ulang batch #1 di BSC testnet, 24 Des 2026</span>',
+    liveS1: "HR mass send", liveS2: "Karyawan A membuka", liveS3: "Karyawan B membuka", liveS4: "Auditor memverifikasi",
+    live1H: "Satu transaksi. Dua bonus tersegel.",
+    live1P: "HR mengirim $450 dan $325 dalam satu panggilan addRecipients. Di chain, kedua nominal adalah ciphertext — nama tidak pernah keluar dari dashboard.",
+    sealedWord: "Tersegel", liveDecrypted: "Terbuka",
+    live2H: "Karyawan A hanya membuka miliknya.",
+    live2P: "Didekripsi lewat relayer resmi Zama dengan permit EIP-712 dari wallet A.",
+    deniedAcl: "Ditolak ACL — bukan milikmu",
+    live3H: "Karyawan B membuka angka yang berbeda.",
+    live3P: "Batch yang sama, nominal berbeda, segel yang sama. Tidak ada karyawan yang bisa melihat bonus yang lain.",
+    live4H: "Auditor melihat totalnya. Tidak yang lain.",
+    live4P: "Kontrak menjumlahkan bonus dalam keadaan terenkripsi. Finance mencocokkan $775.00 tanpa tahu siapa dapat berapa.",
+    liveTx: "Transaksi mass send ↗", liveContract: "Kontrak di BscScan ↗", liveTry: "Coba dengan wallet kamu →",
+    liveNote: "Label jujur: ini putar ulang smoke test batch #1 yang nyata di BSC testnet — klik langkah tidak mengirim transaksi baru. Dashboard menjalankan alur live dengan wallet kamu sendiri.",
     v0H: "Batch #1 — Bonus performa Q4",
     v0P: "Nominal tidak pernah tampil sebagai teks biasa di chain. Admin pun tidak bisa membuka nominal individu.",
     statusFinal: "Finalized", thRecipient: "Karyawan", thAmount: "Bonus", thValue: "Nilai",
@@ -485,8 +498,6 @@ function applyLang(){
   id.classList.toggle('on', lang === 'id');
   en.setAttribute('aria-pressed', lang === 'en');
   id.setAttribute('aria-pressed', lang === 'id');
-  if (mineOpened) renderMine();
-  if (totalOpened) renderTotal();
 }
 function show(i){
   for(let k=0;k<3;k++){
@@ -511,6 +522,16 @@ function renderTotal(){
   b.disabled=true;b.textContent=t('btnTotalDone');
 }
 function decryptTotal(){ totalOpened=true; renderTotal(); }
+
+function liveShow(i){
+  for(let k=0;k<4;k++){
+    const on=k===i;
+    document.getElementById('lv'+k).hidden=!on;
+    const b=document.getElementById('ls'+k);
+    b.classList.toggle('on',on);
+    b.setAttribute('aria-selected',on);
+  }
+}
 (function(){
   var saved = null;
   try { saved = localStorage.getItem('kudoseal-lang'); } catch(e){}
