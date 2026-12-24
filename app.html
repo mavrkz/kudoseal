@@ -270,7 +270,7 @@ td.amount,th.amount{text-align:right;padding-right:0}
     </div>
 
     <h3 style="font-size:24px;font-weight:500;letter-spacing:-.02em;margin:56px 0 24px" data-i18n="addH">Mass send bonuses (USD)</h3>
-    <p class="note" style="margin:0 0 28px" data-i18n="massNote">One transaction for everyone below. Each amount (USDC/USDT denomination) is encrypted in this browser; names stay in this dashboard only — on-chain there is just the wallet address and the encrypted amount. Amounts are recorded encrypted; token settlement is separate.</p>
+    <p class="note" style="margin:0 0 28px" data-i18n="massNote">Up to 25 employees per transaction; larger lists auto-chunk into sequential transactions of 25 (proven with 273 employees). Each amount (USDC/USDT denomination) is encrypted in this browser; names stay in this dashboard only — on-chain there is just the wallet address and the encrypted amount. Amounts are recorded encrypted; token settlement is separate.</p>
     <div class="form-grid">
       <div class="field"><label for="addBatchId" data-i18n="fBatch">Batch ID</label><input id="addBatchId" inputmode="numeric" placeholder="1"></div>
     </div>
@@ -281,6 +281,11 @@ td.amount,th.amount{text-align:right;padding-right:0}
     <div class="actions">
       <button class="btn" data-needs-wallet disabled onclick="ksMassSend()" data-i18n="btnMass">Encrypt &amp; mass send</button>
       <span class="note" style="margin:0" data-i18n="addNote">Every amount is encrypted in this browser before anything is sent.</span>
+    </div>
+    <p class="note" id="massEstimate" hidden></p>
+    <p class="note" id="massProgress" hidden></p>
+    <div class="actions">
+      <button class="btn" id="massRetry" data-needs-wallet disabled hidden onclick="ksMassRetry()">Retry chunk →</button>
     </div>
     <div id="massSaved"></div>
 
@@ -370,7 +375,7 @@ var I18N = {
     capAuditor: "Auditor wallet. Can open batch totals only.",
     hrLabel: 'HR <span>— create a batch, seal bonuses, finalize</span>',
     btnCreate: "Create new batch", addH: "Mass send bonuses (USD)",
-    fBatch: "Batch ID", fEmpAddr: "Employee wallet address", fAmount: "Bonus (USD)", fName: "Employee name (dashboard only)", btnAddRow: "+ Add employee →", btnMass: "Encrypt & mass send", massNote: "One transaction for everyone below. Each amount (USDC/USDT denomination) is encrypted in this browser; names stay in this dashboard only — on-chain there is just the wallet address and the encrypted amount. Amounts are recorded encrypted; token settlement is separate.", massSavedH: "Names saved in this browser for batch #",
+    fBatch: "Batch ID", fEmpAddr: "Employee wallet address", fAmount: "Bonus (USD)", fName: "Employee name (dashboard only)", btnAddRow: "+ Add employee →", btnMass: "Encrypt & mass send", massNote: "Up to 25 employees per transaction; larger lists auto-chunk into sequential transactions of 25 (proven with 273 employees). Each amount (USDC/USDT denomination) is encrypted in this browser; names stay in this dashboard only — on-chain there is just the wallet address and the encrypted amount. Amounts are recorded encrypted; token settlement is separate.", massSavedH: "Names saved in this browser for batch #",
     addNote: "Every amount is encrypted in this browser before anything is sent.",
     finH: "Finalize batch", btnFin: "Finalize",
     finNote: "Seals the batch and grants the auditor access to the total.",
@@ -402,7 +407,7 @@ var I18N = {
     capAuditor: "Wallet auditor. Hanya bisa membuka total batch.",
     hrLabel: 'HR <span>— buat batch, segel bonus, finalisasi</span>',
     btnCreate: "Buat batch baru", addH: "Mass send bonus (USD)",
-    fBatch: "ID Batch", fEmpAddr: "Alamat wallet karyawan", fAmount: "Bonus (USD)", fName: "Nama karyawan (hanya dashboard)", btnAddRow: "+ Tambah karyawan →", btnMass: "Enkripsi & mass send", massNote: "Satu transaksi untuk semua di bawah ini. Tiap nominal (denominasi USDC/USDT) dienkripsi di browser ini; nama hanya di dashboard ini — on-chain hanya alamat wallet dan nominal terenkripsi. Nominal tercatat terenkripsi; settlement token terpisah.", massSavedH: "Nama tersimpan di browser ini untuk batch #",
+    fBatch: "ID Batch", fEmpAddr: "Alamat wallet karyawan", fAmount: "Bonus (USD)", fName: "Nama karyawan (hanya dashboard)", btnAddRow: "+ Tambah karyawan →", btnMass: "Enkripsi & mass send", massNote: "Maks 25 karyawan per transaksi; daftar lebih besar otomatis dipecah jadi transaksi berurutan isi 25 (terbukti dengan 273 karyawan). Tiap nominal (denominasi USDC/USDT) dienkripsi di browser ini; nama hanya di dashboard ini — on-chain hanya alamat wallet dan nominal terenkripsi. Nominal tercatat terenkripsi; settlement token terpisah.", massSavedH: "Nama tersimpan di browser ini untuk batch #",
     addNote: "Semua nominal dienkripsi di browser ini sebelum apa pun dikirim.",
     finH: "Finalisasi batch", btnFin: "Finalisasi",
     finNote: "Menyegel batch dan memberi auditor akses ke total.",
