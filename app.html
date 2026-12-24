@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
 <meta name="description" content="KudoSeal dashboard — HR seals performance bonuses with FHE, employees open only their own, auditors verify the batch total.">
 <title>KudoSeal — Dashboard</title>
 <style>
@@ -22,19 +23,32 @@ a:hover{text-decoration-thickness:2px}
 ::selection{background:#000;color:#fff}
 
 /* nav */
-.top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;
-  padding:20px 0 16px;border-bottom:1px solid var(--ink)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px 20px;flex-wrap:wrap;
+  padding:18px 0 16px;border-bottom:1px solid var(--ink)}
 .wordmark{font-weight:500;font-size:20px;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
-.brand{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand .logo{width:34px;height:34px;display:block;flex:none}
 .netinfo{color:var(--grey);font-size:13px;letter-spacing:.02em;white-space:nowrap}
-.top nav{display:flex;gap:clamp(16px,3vw,40px);font-size:15px;align-items:baseline;flex-wrap:wrap}
-.top nav a{color:var(--ink);text-decoration:none}
-.top nav a:hover{text-decoration:underline}
-.lang{display:flex;gap:6px;align-items:baseline;color:var(--grey);font-size:15px}
-.lang button{appearance:none;border:0;background:none;cursor:pointer;font:inherit;
-  color:var(--grey);padding:2px 0;text-underline-offset:3px}
-.lang button:hover{color:var(--ink);text-decoration:underline}
-.lang button.on{color:var(--ink);font-weight:700;text-decoration:underline}
+.top nav{display:flex;gap:8px;font-size:15px;align-items:center;flex-wrap:wrap}
+.top nav a{color:var(--ink);text-decoration:none;border:1px solid var(--ink);background:#fff;
+  padding:8px 14px;min-height:40px;display:inline-flex;align-items:center;white-space:nowrap}
+.top nav a:hover{background:var(--ink);color:#fff;text-decoration:none}
+.top nav a.nav-cta{background:var(--ink);color:#fff;font-weight:500}
+.top nav a.nav-cta:hover{background:#fff;color:var(--ink)}
+.lang{display:flex;align-items:stretch;border:1px solid var(--ink);font-size:15px;background:#fff}
+.lang span{display:none}
+.lang button{appearance:none;border:0;background:#fff;cursor:pointer;font:inherit;
+  color:var(--grey);padding:8px 12px;min-height:40px}
+.lang button+button{border-left:1px solid var(--ink)}
+.lang button:hover{color:var(--ink)}
+.lang button.on{background:var(--ink);color:#fff;font-weight:700}
+.foot-logo{width:44px;height:44px;display:block;margin-bottom:18px}
+@media (max-width:760px){
+  .top nav{gap:6px}
+  .top nav a{padding:7px 10px;min-height:38px;font-size:14px}
+  .lang button{padding:7px 10px;min-height:38px;font-size:14px}
+  .brand .logo{width:30px;height:30px}
+}
 
 /* hero */
 .hero{padding:clamp(48px,9vw,128px) 0 clamp(56px,9vw,120px)}
@@ -176,7 +190,7 @@ td.amount,th.amount{text-align:right;padding-right:0}
 <div class="wrap">
 
   <header class="top">
-    <div class="brand"><a class="wordmark" href="index.html">KudoSeal</a><span class="netinfo">BSC testnet · chain 97</span></div>
+    <div class="brand"><a href="index.html" aria-label="KudoSeal home"><img class="logo" src="logo.svg" alt="" width="34" height="34"></a><a class="wordmark" href="index.html">KudoSeal</a><span class="netinfo">BSC testnet · chain 97</span></div>
     <nav aria-label="Links">
       <a href="index.html" data-i18n="navHome">Home</a>
       <a href="https://testnet.bscscan.com/address/0x644b01af107ea7c5ddb00f21d844452aa9d0d7ba" target="_blank" rel="noopener" data-i18n="navContract">Contract ↗</a>
@@ -331,6 +345,7 @@ td.amount,th.amount{text-align:right;padding-right:0}
         <p data-i18n-html="footStatusP">No real funds<br><span class="dim">Amounts are encrypted; addresses and batch status are public.</span></p>
       </div>
     </div>
+    <img class="foot-logo" src="logo.svg" alt="" width="44" height="44">
     <div class="giant" aria-hidden="true">KudoSeal</div>
   </footer>
 
