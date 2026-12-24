@@ -23,11 +23,11 @@ That is the wall confidential finance has to break. Not "privacy" as a feature. 
 
 ## What KudoSeal does
 
-KudoSeal is a performance-bonus system built on Zama FHE (Fully Homomorphic Encryption) on BNB Smart Chain. HR sends a whole bonus batch in **one transaction**: a list of employees, each with a different USD amount, every amount encrypted in the browser before it ever touches the chain. On-chain, the public sees wallet addresses, how many people were in the batch, and whether the batch is finalized. That is all. No amounts. No names — employee names exist only as labels in the HR dashboard, never on-chain.
+KudoSeal is a performance-bonus system built on Zama FHE (Fully Homomorphic Encryption) on BNB Smart Chain. HR sends a whole bonus batch as a mass send — 25 employees per transaction, with larger lists auto-chunked into sequential transactions (the per-transaction FHE compute limit): a list of employees, each with a different USD amount, every amount encrypted in the browser before it ever touches the chain. On-chain, the public sees wallet addresses, how many people were in the batch, and whether the batch is finalized. That is all. No amounts. No names — employee names exist only as labels in the HR dashboard, never on-chain.
 
 Then the part that makes it a bonus system instead of a vault:
 
-- **HR** creates a batch, fills in name + wallet + USD bonus per row, and mass-sends. One transaction, a different encrypted amount per employee, denominated in USD (USDC/USDT). The dashboard shows the sending wallet's balance and gas readiness before anything is signed, so there are no surprises mid-batch.
+- **HR** creates a batch, fills in name + wallet + USD bonus per row, and mass-sends. Up to 25 employees per transaction, auto-chunked beyond that, a different encrypted amount per employee, denominated in USD (USDC/USDT). The dashboard shows the sending wallet's balance and gas readiness before anything is signed, so there are no surprises mid-batch.
 - **Each employee** connects their wallet and decrypts exactly one number: their own bonus. Not their teammate's. Not the batch. The contract's ACL grants decryption rights per amount, per person — trying to open someone else's bonus is rejected by the protocol, not by a policy page.
 - **The auditor** gets one grant, at finalize: the encrypted batch total. Finance can prove the batch adds up to what was approved — $775.00 out the door — without learning that it was $450 and $325, or who got which.
 
@@ -45,6 +45,7 @@ KudoSeal is live on BSC testnet and the full loop has already run with real encr
 - **Employee A decrypted their own bonus:** $450.00. **Employee B:** $325.00.
 - **Auditor decrypted the batch total only:** $775.00.
 - **Employee A tried to decrypt B's bonus: denied by ACL.** The exact failure the product exists to guarantee.
+- **Scale test, 273 employees:** batch #2 registered 273 recipients with different encrypted amounts ($1.00–$3.72). One transaction for all 273 reverts (FHE compute limit; 50 also reverts), so it went in as 11 chunk transactions of 25. Auditor decrypted the total $644.28, matching exactly; recipient #1 and #273 each opened only their own amount, and #1 trying to open #2's or #273's was ACL-denied. Evidence: `submission/scale-test-273-evidence.md`.
 - **8/8 tests passing** in the local FHEVM mock suite: mass send, own-bonus decryption, cross-employee denial, auditor total, non-admin rejection, malformed batch rejection.
 
 Every transaction is public and checkable on BscScan. The amounts are not — that contrast is the demo.
@@ -53,7 +54,7 @@ Try it: **https://mavrkz.github.io/kudoseal/** (dashboard at `/app.html`, wallet
 
 ## Why incentives, not just payroll
 
-Payroll is predictable: same people, similar amounts, every month. Bonuses are where confidentiality actually bites — irregular, unequal by design, and tied to how the company judges you. KudoSeal is built for that sharper case: quarterly performance bonuses, sales commissions, retention awards, project-completion incentives. The mass-sender flow matches how HR already works (a list, one approval, one send), names stay off-chain where they belong, and the auditor view answers the one question finance asks — "does the total match the approved budget?" — without creating a new leak to answer it.
+Payroll is predictable: same people, similar amounts, every month. Bonuses are where confidentiality actually bites — irregular, unequal by design, and tied to how the company judges you. KudoSeal is built for that sharper case: quarterly performance bonuses, sales commissions, retention awards, project-completion incentives. The mass-sender flow matches how HR already works (a list, one approval, one mass send), names stay off-chain where they belong, and the auditor view answers the one question finance asks — "does the total match the approved budget?" — without creating a new leak to answer it.
 
 ## Roadmap, honestly
 
@@ -66,7 +67,7 @@ Today KudoSeal records bonus amounts as FHE-encrypted USD values and proves who 
 
 ## The short version
 
-Companies will not put performance bonuses on a public chain, and they are right not to. KudoSeal seals each amount with FHE, mass-sends the batch in one transaction, lets every employee open only their own number, and lets an auditor verify the total — proven live on BSC testnet, with the denial case tested too. The bonus stays motivating. The comparison never starts.
+Companies will not put performance bonuses on a public chain, and they are right not to. KudoSeal seals each amount with FHE, mass-sends the batch (25 per transaction, auto-chunked), lets every employee open only their own number, and lets an auditor verify the total — proven live on BSC testnet, with the denial case tested too. The bonus stays motivating. The comparison never starts.
 
 **KudoSeal — performance bonuses, sealed on-chain.**
 

@@ -40,6 +40,28 @@ export async function encryptAmount(sdk, amount, userAddress) {
 }
 
 /**
+ * Encrypt many amounts in groups of at most 16 values per SDK call
+ * (one big encrypt call fails; grouped calls with a shared input proof
+ * per group are proven by the 273-recipient scale test).
+ * Returns { handles, proofs } aligned with `amounts`.
+ */
+export async function encryptAmounts(sdk, amounts, userAddress, onProgress) {
+  const GROUP = 16;
+  const handles = [], proofs = [];
+  for (let off = 0; off < amounts.length; off += GROUP) {
+    const slice = amounts.slice(off, off + GROUP);
+    const { encryptedValues, inputProof } = await sdk.encrypt({
+      values: slice.map((a) => ({ value: BigInt(a), type: "euint64" })),
+      contractAddress: CONFIG.contract,
+      userAddress,
+    });
+    slice.forEach((_, j) => { handles[off + j] = encryptedValues[j]; proofs[off + j] = inputProof; });
+    if (onProgress) onProgress(Math.min(off + GROUP, amounts.length), amounts.length);
+  }
+  return { handles, proofs };
+}
+
+/**
  * User-decrypt an euint64 handle the connected wallet holds ACL for.
  * Signs an EIP-712 permit first (idempotent; no prompt if one exists).
  * Returns the cleartext as BigInt. Throws when the wallet has no ACL

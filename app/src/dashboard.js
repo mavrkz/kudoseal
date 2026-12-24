@@ -4,7 +4,7 @@
 // without that prompt.
 import { ethers } from "ethers";
 import { CONFIG, ABI } from "../config.js";
-import { createSdk, encryptAmount, userDecrypt } from "../relayer-adapter.js";
+import { createSdk, encryptAmounts, userDecrypt } from "../relayer-adapter.js";
 
 const $ = (id) => document.getElementById(id);
 const short = (a) => (a ? a.slice(0, 6) + "…" + a.slice(-4) : "—");
@@ -34,6 +34,12 @@ const STR = {
     gasEst: "a small batch (create + a few bonuses + finalize) typically needs well under 0.01 tBNB",
     netOk: "Connected ✓", netBad: "Wrong network — switch to BSC testnet (chain 97)",
     balOf: "for gas", disconnected: "Disconnected. Connect again to reopen your dashboard.",
+    chunkEst: (n, c) => n + " employees — auto-chunked into " + c + " transactions of up to 25 (FHE compute limit per transaction).",
+    chunkProgress: (i, c, sent, n) => "Chunk " + i + "/" + c + " — " + sent + "/" + n + " sent",
+    chunkSending: (i, c) => "Sending chunk " + i + "/" + c + "…",
+    chunkFailed: (i, c) => "Chunk " + i + "/" + c + " failed. Earlier chunks are already in the batch and will not be resent.",
+    retryChunk: (i) => "Retry chunk " + i + " →",
+    massSentChunks: (c) => " employees, " + c + " transactions",
   },
   id: {
     connect: "Hubungkan wallet", connected: "Terhubung", noWallet: "Wallet tidak ditemukan. Pasang MetaMask (atau wallet EVM lain), lalu muat ulang. Demo di halaman utama bisa dilihat tanpa wallet.",
@@ -55,6 +61,12 @@ const STR = {
     gasEst: "batch kecil (buat + beberapa bonus + finalisasi) biasanya butuh jauh di bawah 0,01 tBNB",
     netOk: "Terhubung ✓", netBad: "Jaringan salah — pindah ke BSC testnet (chain 97)",
     balOf: "untuk gas", disconnected: "Terputus. Hubungkan lagi untuk membuka dashboard.",
+    chunkEst: (n, c) => n + " karyawan — otomatis dipecah jadi " + c + " transaksi, maks 25 per transaksi (limit compute FHE per transaksi).",
+    chunkProgress: (i, c, sent, n) => "Chunk " + i + "/" + c + " — " + sent + "/" + n + " terkirim",
+    chunkSending: (i, c) => "Mengirim chunk " + i + "/" + c + "…",
+    chunkFailed: (i, c) => "Chunk " + i + "/" + c + " gagal. Chunk sebelumnya sudah masuk batch dan tidak akan dikirim ulang.",
+    retryChunk: (i) => "Coba lagi chunk " + i + " →",
+    massSentChunks: (c) => " karyawan, " + c + " transaksi",
   },
 };
 const t = (k) => STR[lang][k] || STR.en[k] || k;
@@ -268,12 +280,12 @@ function massRowEl(name = "", addr = "", amount = "") {
   const del = document.createElement("button");
   del.type = "button"; del.className = "mass-del"; del.textContent = "×";
   del.setAttribute("aria-label", "Remove row");
-  del.onclick = () => row.remove();
+  del.onclick = () => { row.remove(); updateMassEstimate(); };
   row.append(mk(nameL, "m-name", "Sari", name), mk(addrL, "m-addr", "0x…", addr),
     mk(amtL, "m-amount", "450.00", amount, "decimal"), del);
   return row;
 }
-function addRow() { $("massRows").appendChild(massRowEl()); }
+function addRow() { $("massRows").appendChild(massRowEl()); updateMassEstimate(); }
 
 function renderSavedNames(batchId) {
   const box = $("massSaved"); if (!box) return;
@@ -289,6 +301,76 @@ function renderSavedNames(batchId) {
     p.textContent = r.name + " · " + short(r.address) + " · $" + r.usd;
     box.appendChild(p);
   }
+}
+
+// Mass send auto-chunks at 25 recipients per transaction: 50+ in one
+// addRecipients call reverts on the per-transaction FHE compute limit
+// (proven by the 273-recipient scale test, 11 chunks of 25).
+const CHUNK_SIZE = 25;
+let pendingMass = null; // { batchId, rows, nextChunk, sentCount } for retry
+
+function massProgress(msg) {
+  const el = $("massProgress");
+  if (el) { el.hidden = !msg; el.textContent = msg || ""; }
+  if (msg) log(msg);
+}
+function updateMassEstimate() {
+  const el = $("massEstimate"); if (!el) return;
+  const n = [...document.querySelectorAll(".mass-row")].filter((row) =>
+    row.querySelector(".m-name").value.trim() ||
+    row.querySelector(".m-addr").value.trim() ||
+    row.querySelector(".m-amount").value.trim()).length;
+  if (n > CHUNK_SIZE) {
+    el.hidden = false;
+    el.textContent = t("chunkEst")(n, Math.ceil(n / CHUNK_SIZE));
+  } else el.hidden = true;
+}
+
+async function runMassChunks() {
+  const { batchId, rows } = pendingMass;
+  const chunks = Math.ceil(rows.length / CHUNK_SIZE);
+  const retryBtn = $("massRetry");
+  if (retryBtn) retryBtn.hidden = true;
+  while (pendingMass.nextChunk < chunks) {
+    const i = pendingMass.nextChunk;
+    const slice = rows.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
+    try {
+      log(t("encrypting"));
+      const { handles, proofs } = await encryptAmounts(
+        sdk, slice.map((r) => r.cents.toString()), account);
+      massProgress(t("chunkSending")(i + 1, chunks));
+      log(t("sending"));
+      const tx = await writeContract.addRecipients(
+        batchId, slice.map((r) => r.address), handles, proofs);
+      log(t("mining"), tx.hash);
+      await tx.wait();
+      pendingMass.nextChunk += 1;
+      pendingMass.sentCount += slice.length;
+      massProgress(t("chunkProgress")(i + 1, chunks, pendingMass.sentCount, rows.length));
+      log(t("done") + " — addRecipients chunk " + (i + 1) + "/" + chunks, tx.hash);
+    } catch (e) {
+      // Stop here: chunks before this one are already in the batch.
+      // Retry re-encrypts and resends only this chunk onwards.
+      log(humanError(e));
+      massProgress(t("chunkFailed")(i + 1, chunks));
+      if (retryBtn) {
+        retryBtn.hidden = false;
+        retryBtn.textContent = t("retryChunk")(i + 1);
+      }
+      await Promise.all([refreshStatus(), refreshWallet()]);
+      return;
+    }
+  }
+  // All chunks in. Names live only in this browser, keyed by batch.
+  try {
+    localStorage.setItem("kudoseal-names-" + batchId,
+      JSON.stringify(rows.map(({ name, address, usd }) => ({ name, address, usd }))));
+  } catch (e) {}
+  renderSavedNames(batchId);
+  log(t("massSent") + batchId + " · " + rows.length +
+    (chunks > 1 ? t("massSentChunks")(chunks) : t("employeesWord")));
+  pendingMass = null;
+  await Promise.all([refreshStatus(), refreshWallet()]);
 }
 
 async function massSend() {
@@ -308,25 +390,14 @@ async function massSend() {
   }
   const seen = new Set(rows.map((r) => r.address.toLowerCase()));
   if (seen.size !== rows.length) { log(t("dupAddr")); return; }
-  try {
-    log(t("encrypting"));
-    const handles = [], proofs = [];
-    for (const r of rows) {
-      const { handle, inputProof } = await encryptAmount(sdk, r.cents.toString(), account);
-      handles.push(handle); proofs.push(inputProof);
-    }
-    await send("addRecipients", () =>
-      writeContract.addRecipients(batchId, rows.map((r) => r.address), handles, proofs),
-      () => {
-        // Names live only in this browser, keyed by batch — never on-chain.
-        try {
-          localStorage.setItem("kudoseal-names-" + batchId,
-            JSON.stringify(rows.map(({ name, address, usd }) => ({ name, address, usd }))));
-        } catch (e) {}
-        renderSavedNames(batchId);
-        log(t("massSent") + batchId + " · " + rows.length + t("employeesWord"));
-      });
-  } catch (e) { log(humanError(e)); }
+  pendingMass = { batchId, rows, nextChunk: 0, sentCount: 0 };
+  await runMassChunks();
+}
+
+async function massRetry() {
+  if (!pendingMass) return;
+  if (!writeContract) { log(t("needConnect")); return; }
+  await runMassChunks();
 }
 
 async function finalizeBatch() {
@@ -381,6 +452,7 @@ window.ksConnect = connect;
 window.ksDisconnect = disconnect;
 window.ksCreateBatch = createBatch;
 window.ksMassSend = massSend;
+window.ksMassRetry = massRetry;
 window.ksAddRow = addRow;
 window.ksFinalize = finalizeBatch;
 window.ksSetAuditor = setAuditor;
@@ -395,6 +467,7 @@ window.ksSetLang = (l) => {
 };
 
 addRow(); addRow(); addRow();
+$("massRows").addEventListener("input", updateMassEstimate);
 const _ab = $("addBatchId");
 if (_ab) _ab.addEventListener("change", () => { const v = parseInt(_ab.value, 10); if (v > 0) renderSavedNames(v); });
 refreshStatus();

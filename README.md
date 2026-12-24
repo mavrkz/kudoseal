@@ -8,7 +8,7 @@ no company wants on a public ledger or in a leaked spreadsheet, and it
 is why bonuses live in locked HR files instead of on-chain.
 
 KudoSeal breaks that wall with Zama FHE on BNB Smart Chain. HR
-mass-sends a whole bonus batch in **one transaction** — a different
+mass-sends a whole bonus batch, **25 employees per transaction** with automatic chunking for larger lists — a different
 encrypted USD amount per employee (USDC/USDT denomination), names kept
 in the HR dashboard only, never on-chain. Each employee decrypts
 exactly one number: their own bonus. An auditor decrypts only the
@@ -20,8 +20,12 @@ is rejected by the protocol's ACL, not by a policy page.
 **Proven live on BSC testnet:** batch #1 mass-sent $450.00 + $325.00
 in one transaction; each employee decrypted only their own bonus via
 the Zama relayer; the auditor decrypted the $775.00 total; employee A
-decrypting B was ACL-denied. Local FHEVM mock suite: **8/8 tests
-passing**. Evidence: `submission/smoke-test-evidence.md`.
+decrypting B was ACL-denied. Scale test: **273 employees** registered
+in 11 chunk transactions of 25 (50+ in one transaction reverts on the
+FHE compute limit), auditor total $644.28 matching exactly,
+cross-recipient decryption ACL-denied. Local FHEVM mock suite: **8/8
+tests passing**. Evidence: `submission/smoke-test-evidence.md`,
+`submission/scale-test-273-evidence.md`.
 
 Built for the BNB Privacy Hackathon (Zama track, Dec 2026 – Jan 2027).
 
@@ -79,6 +83,8 @@ Evidence: `submission/smoke-test-evidence.md`. Reproduce with
   `0x1F7CAD0c05fDED5F988683AdfDB4F242b310cdcB`.
 - Web app (`app/`): landing + dashboard with wallet login gate. HR mass
   sends a batch (name + address + USD amount per row; names stay in the
-  browser, on-chain only address + encrypted amount), employee decrypts
-  own bonus, auditor decrypts total. EN/ID toggle.
+  browser, on-chain only address + encrypted amount; lists over 25
+  auto-chunk into sequential transactions with progress + per-chunk
+  retry), employee decrypts own bonus, auditor decrypts total. EN/ID
+  toggle.
 - Submit by 15 Jan 2027 23:59 UTC: codebase, app website, X post, video.
