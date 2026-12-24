@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="KudoSeal">
+  <title>KudoSeal</title>
+  <!-- Seal stamp: black square, white K cut by the horizontal seal line -->
+  <rect width="64" height="64" fill="#000"/>
+  <path fill="#fff" d="M17 13h9v17.2L41.6 13H53L36.4 30.6 54 51H42.2L26 34.4V51h-9z"/>
+  <rect y="30" width="64" height="3.2" fill="#000"/>
+  <circle cx="56.5" cy="7.5" r="2.6" fill="#fff"/>
+</svg>
