@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="KudoSeal dashboard — HR seals performance bonuses with FHE, employees open only their own, auditors verify the batch total.">
+<title>KudoSeal — Dashboard</title>
+<style>
+:root{
+  --paper:#ffffff; --ink:#000000; --grey:#808080; --grey-light:#e5e5e5;
+}
+*{box-sizing:border-box;border-radius:0!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Helvetica Neue",Helvetica,Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1440px;margin:0 auto;padding:0 clamp(16px,4vw,64px)}
+a{color:var(--ink);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+::selection{background:#000;color:#fff}
+
+/* nav */
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding:20px 0 16px;border-bottom:1px solid var(--ink)}
+.wordmark{font-weight:500;font-size:20px;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
+.brand{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.netinfo{color:var(--grey);font-size:13px;letter-spacing:.02em;white-space:nowrap}
+.top nav{display:flex;gap:clamp(16px,3vw,40px);font-size:15px;align-items:baseline;flex-wrap:wrap}
+.top nav a{color:var(--ink);text-decoration:none}
+.top nav a:hover{text-decoration:underline}
+.lang{display:flex;gap:6px;align-items:baseline;color:var(--grey);font-size:15px}
+.lang button{appearance:none;border:0;background:none;cursor:pointer;font:inherit;
+  color:var(--grey);padding:2px 0;text-underline-offset:3px}
+.lang button:hover{color:var(--ink);text-decoration:underline}
+.lang button.on{color:var(--ink);font-weight:700;text-decoration:underline}
+
+/* hero */
+.hero{padding:clamp(48px,9vw,128px) 0 clamp(56px,9vw,120px)}
+.hero-mark{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:clamp(40px,7vw,88px)}
+.mark{width:clamp(72px,10vw,128px);height:clamp(72px,10vw,128px);flex:none}
+.arrow{font-size:clamp(72px,10vw,128px);line-height:.8;font-weight:300}
+h1{font-size:clamp(36px,5.6vw,76px);line-height:1.02;letter-spacing:-.02em;font-weight:500;
+  margin:0;max-width:62%}
+.hero-sub{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr);gap:clamp(24px,5vw,80px);
+  margin-top:clamp(36px,6vw,72px)}
+.hero-sub p{margin:0;font-size:clamp(16px,1.6vw,19px);line-height:1.45;max-width:560px}
+.hero-sub p+p{margin-top:16px}
+.hero-cta{display:flex;flex-direction:column;align-items:flex-start;gap:20px}
+.btn{appearance:none;cursor:pointer;font:inherit;font-size:16px;font-weight:500;
+  padding:16px 28px;min-height:52px;border:1px solid var(--ink);
+  background:var(--ink);color:#fff;text-decoration:none;display:inline-block}
+.btn:hover{background:#fff;color:var(--ink)}
+.btn[disabled]{background:#fff;border-color:var(--grey);color:var(--grey);cursor:not-allowed}
+.btn[disabled]:hover{background:#fff;color:var(--grey)}
+.textlink{font-size:16px;color:var(--ink);text-decoration:none}
+.textlink:hover{text-decoration:underline}
+
+/* sections */
+section.block{border-top:1px solid var(--ink);padding:20px 0 clamp(56px,8vw,104px)}
+.label{font-size:13px;letter-spacing:.02em;color:var(--ink);margin:0 0 clamp(36px,6vw,72px)}
+.label span{color:var(--grey)}
+
+/* ruled rows */
+.rows{border-top:1px solid var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,5vw,80px);
+  padding:clamp(24px,3.5vw,40px) 0;border-bottom:1px solid var(--ink)}
+.row h3{margin:0;font-size:clamp(24px,3vw,36px);line-height:1.05;letter-spacing:-.02em;font-weight:500}
+.row p{margin:0;color:var(--ink);font-size:clamp(15.5px,1.5vw,18px);line-height:1.5;max-width:640px}
+.row p .dim{color:var(--grey)}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,1fr)}
+.stat{padding:0 clamp(16px,3vw,40px)}
+.stat:first-child{padding-left:0}
+.stat+.stat{border-left:1px solid var(--ink)}
+.stat .num{font-size:clamp(56px,8vw,116px);line-height:1;letter-spacing:-.03em;font-weight:500;
+  font-variant-numeric:tabular-nums}
+.stat .cap{margin-top:14px;color:var(--grey);font-size:15px;max-width:280px}
+
+/* app panel */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--ink);flex-wrap:wrap}
+.tabs button{appearance:none;border:0;background:none;cursor:pointer;font:inherit;
+  font-size:clamp(18px,2.4vw,26px);font-weight:500;letter-spacing:-.02em;color:var(--grey);
+  padding:14px clamp(14px,2.5vw,28px) 14px 0;margin-right:clamp(8px,2vw,24px);min-height:52px;
+  border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs button:hover{color:var(--ink)}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
+.panel{padding:clamp(28px,4vw,48px) 0 0}
+.panel[hidden]{display:none}
+.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.panel-head h2{margin:0;font-size:clamp(26px,3.4vw,40px);line-height:1.05;letter-spacing:-.02em;font-weight:500}
+.panel-head p{margin:12px 0 0;color:var(--grey);font-size:16px;max-width:560px;line-height:1.5}
+.status{font-size:13px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;padding-top:8px}
+.status::before{content:"";display:inline-block;width:9px;height:9px;background:var(--ink);margin-right:10px}
+.status.demo::before{background:#fff;border:1px solid var(--ink);width:7px;height:7px}
+
+table{width:100%;border-collapse:collapse;margin-top:clamp(28px,4vw,44px);font-size:16px}
+th{font-size:13px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--grey);
+  text-align:left;padding:0 12px 12px 0;border-bottom:1px solid var(--ink)}
+td{padding:22px 12px 22px 0;border-bottom:1px solid var(--ink);vertical-align:top}
+td.amount,th.amount{text-align:right;padding-right:0}
+.name{font-weight:500;font-size:18px;letter-spacing:-.01em}
+.addr{display:block;color:var(--grey);font-size:14px;margin-top:4px;word-break:break-all}
+.sealed{color:var(--grey);font-size:15px}
+.sealed .handle{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px}
+.big{font-size:clamp(28px,3.6vw,40px);font-weight:500;letter-spacing:-.02em;line-height:1.05;
+  font-variant-numeric:tabular-nums}
+.verified{display:block;color:var(--grey);font-size:14px;margin-top:6px}
+.denied{color:var(--grey);font-size:15px}
+.actions{margin-top:32px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.note{color:var(--grey);font-size:15px;line-height:1.55;margin:24px 0 0;max-width:640px}
+
+/* footer */
+.foot{border-top:1px solid var(--ink);padding:20px 0 0}
+.foot-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,5vw,80px);
+  padding-bottom:clamp(48px,7vw,88px)}
+.foot h3{margin:0 0 16px;font-size:13px;font-weight:500;letter-spacing:.04em;text-transform:uppercase}
+.foot p{margin:0;font-size:15.5px;line-height:1.55;color:var(--ink)}
+.foot .dim{color:var(--grey)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;word-break:break-all}
+.giant{font-size:clamp(52px,11.4vw,168px);line-height:.95;letter-spacing:-.035em;font-weight:500;
+  white-space:nowrap;padding-bottom:clamp(16px,3vw,32px)}
+
+@media (max-width:760px){
+  .wrap{padding:0 18px}
+  h1{max-width:100%;font-size:clamp(34px,10vw,44px)}
+  .hero-sub{grid-template-columns:1fr}
+  .row{grid-template-columns:1fr;gap:12px}
+  .stats{grid-template-columns:1fr}
+  .stat{padding:24px 0}
+  .stat+.stat{border-left:0;border-top:1px solid var(--ink)}
+  .foot-grid{grid-template-columns:1fr}
+  .giant{font-size:13.2vw}
+  th.amount{display:none}
+  thead{display:none}
+  tr{display:block;padding:18px 0;border-bottom:1px solid var(--ink)}
+  td{display:block;padding:0;border-bottom:0}
+  td.amount{text-align:left;padding-top:10px}
+  .btn{width:100%;text-align:center}
+  .hero-cta{align-self:stretch}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.field{margin:0 0 20px;max-width:560px}
+.field label{display:block;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--grey);margin-bottom:8px}
+.field input{width:100%;font:inherit;font-size:17px;padding:14px 12px;border:1px solid var(--ink);background:#fff;color:var(--ink)}
+.field input:focus{outline:2px solid var(--ink);outline-offset:1px}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 clamp(24px,4vw,64px);max-width:980px}
+#log{margin-top:28px;border-top:1px solid var(--ink);padding-top:16px;max-width:760px}
+#log p{margin:0 0 10px;font-size:15.5px;color:var(--ink)}
+#log p:first-child{font-weight:500}
+.result{margin-top:24px;min-height:8px}
+[hidden]{display:none!important}
+.wallet-chip{font-size:14px;color:var(--grey);white-space:nowrap}
+.wallet-chip b{color:var(--ink);font-weight:500}
+.gate{min-height:62vh}
+.gate h1{max-width:78%}
+@media (max-width:760px){.gate h1{max-width:100%}}
+.mass-row{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,5fr) minmax(0,2fr) auto;gap:16px;align-items:end;margin-bottom:20px;max-width:1080px}
+.mass-row .field{margin:0;max-width:none}
+.mass-del{appearance:none;border:0;background:none;cursor:pointer;font:inherit;font-size:20px;line-height:1;padding:14px 4px;color:var(--grey)}
+.mass-del:hover{color:var(--ink)}
+@media (max-width:760px){.mass-row{grid-template-columns:1fr}}
+.wrows{border-top:1px solid var(--ink);max-width:980px}
+.wrow{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(16px,4vw,64px);
+  padding:20px 0;border-bottom:1px solid var(--ink);align-items:baseline}
+.wrow .k{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--grey)}
+.wrow .v{font-size:clamp(17px,2vw,21px);font-weight:500;letter-spacing:-.01em;word-break:break-all}
+.wrow .v .dim{color:var(--grey);font-weight:400;font-size:15px}
+@media (max-width:760px){.wrow{grid-template-columns:1fr;gap:6px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand"><a class="wordmark" href="index.html">KudoSeal</a><span class="netinfo">BSC testnet · chain 97</span></div>
+    <nav aria-label="Links">
+      <a href="index.html" data-i18n="navHome">Home</a>
+      <a href="https://testnet.bscscan.com/address/0x644b01af107ea7c5ddb00f21d844452aa9d0d7ba" target="_blank" rel="noopener" data-i18n="navContract">Contract ↗</a>
+      <span class="wallet-chip" id="walletChip" hidden></span>
+      <span class="lang" role="group" aria-label="Language / Bahasa">
+        <button id="langEn" type="button" onclick="ksSetLang('en')">EN</button><span aria-hidden="true">/</span><button id="langId" type="button" onclick="ksSetLang('id')">ID</button>
+      </span>
+    </nav>
+  </header>
+
+
+  <section class="hero gate" id="gate" aria-label="Login">
+    <div class="hero-mark">
+      <svg class="mark" viewBox="0 0 128 128" role="presentation">
+        <rect x="0" y="0" width="60" height="60" fill="#000"/>
+        <circle cx="98" cy="30" r="30" fill="#000"/>
+        <rect x="0" y="68" width="128" height="14" fill="#000"/>
+        <rect x="68" y="98" width="60" height="30" fill="#000"/>
+      </svg>
+      <span class="arrow" aria-hidden="true">↗</span>
+    </div>
+    <h1 data-i18n="gateH1">Sign up / log in to see your dashboard</h1>
+    <div class="hero-sub">
+      <div>
+        <p data-i18n="gateP">Your wallet is your account — no password, no separate sign-up. Connect it and your dashboard opens: HR seals bonuses, employees open their own, the auditor verifies the total.</p>
+        <p class="note" data-i18n="gateNote">No real funds. Every transaction still asks for your wallet confirmation first.</p>
+      </div>
+      <div class="hero-cta">
+        <button class="btn" id="btnConnect" onclick="ksConnect()" data-i18n="connect">Connect wallet</button>
+        <span class="status demo" id="netStatus" data-i18n="notConnected">Not connected</span>
+      </div>
+    </div>
+    <div id="gateLog" aria-live="polite"></div>
+  </section>
+
+  <div id="dash" hidden>
+  <section class="hero" style="padding-bottom:clamp(40px,6vw,72px)">
+    <h1 data-i18n="h1">Dashboard</h1>
+    <div class="hero-sub">
+      <div>
+        <p data-i18n="intro">Connect a wallet to act: HR seals bonuses, employees open their own, the auditor verifies the total. Every transaction asks for your wallet confirmation first.</p>
+        <p class="note" id="roleLine"></p>
+      </div>
+      <div class="hero-cta">
+        <button class="textlink" type="button" style="background:none;border:0;cursor:pointer;font:inherit;padding:0" onclick="ksDisconnect()" data-i18n="disconnect">Disconnect →</button>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="block" aria-label="Wallet">
+    <p class="label" data-i18n-html="walletLabel">Your wallet <span>— the wallet that sends the incentives</span></p>
+    <div class="wrows">
+      <div class="wrow"><span class="k" data-i18n="wAddr">Address</span><span class="v" id="wAddr">—</span></div>
+      <div class="wrow"><span class="k" data-i18n="wNet">Network</span><span class="v" id="wNet">—</span></div>
+      <div class="wrow"><span class="k" data-i18n="wBal">Balance</span><span class="v" id="wBal">…</span></div>
+      <div class="wrow"><span class="k" data-i18n="wGas">Gas readiness</span><span class="v" id="wGas">…</span></div>
+    </div>
+    <p class="note" id="wFaucet" hidden><span data-i18n="wLow">Balance looks low for sending a batch.</span>
+      <a href="https://www.bnbchain.org/en/testnet-faucet" target="_blank" rel="noopener" data-i18n="wFaucetLink">Get free tBNB from the official BNB Chain faucet ↗</a></p>
+  </section>
+
+  <section class="block" aria-label="Contract status">
+    <p class="label" data-i18n-html="statusLabel">Contract <span>— live read, no wallet needed</span></p>
+    <div class="stats">
+      <div class="stat"><div class="num" id="statBatches">…</div><p class="cap" data-i18n="capBatches">Batches created on-chain so far.</p></div>
+      <div class="stat"><div class="num" id="statAdmin" style="font-size:clamp(28px,4vw,52px);padding-top:18px">…</div><p class="cap" data-i18n="capAdmin">HR (admin) wallet. Only this wallet creates batches.</p></div>
+      <div class="stat"><div class="num" id="statAuditor" style="font-size:clamp(28px,4vw,52px);padding-top:18px">…</div><p class="cap" data-i18n="capAuditor">Auditor wallet. Can open batch totals only.</p></div>
+    </div>
+  </section>
+
+  <section class="block" aria-label="HR">
+    <p class="label" data-i18n-html="hrLabel">HR <span>— create a batch, seal bonuses, finalize</span></p>
+
+    <div class="actions" style="margin-top:0">
+      <button class="btn" data-needs-wallet disabled onclick="ksCreateBatch()" data-i18n="btnCreate">Create new batch</button>
+    </div>
+
+    <h3 style="font-size:24px;font-weight:500;letter-spacing:-.02em;margin:56px 0 24px" data-i18n="addH">Mass send bonuses (USD)</h3>
+    <p class="note" style="margin:0 0 28px" data-i18n="massNote">One transaction for everyone below. Each amount (USDC/USDT denomination) is encrypted in this browser; names stay in this dashboard only — on-chain there is just the wallet address and the encrypted amount. Amounts are recorded encrypted; token settlement is separate.</p>
+    <div class="form-grid">
+      <div class="field"><label for="addBatchId" data-i18n="fBatch">Batch ID</label><input id="addBatchId" inputmode="numeric" placeholder="1"></div>
+    </div>
+    <div id="massRows"></div>
+    <div class="actions">
+      <button class="textlink" type="button" style="background:none;border:0;cursor:pointer;font:inherit;padding:0" onclick="ksAddRow()" data-i18n="btnAddRow">+ Add employee →</button>
+    </div>
+    <div class="actions">
+      <button class="btn" data-needs-wallet disabled onclick="ksMassSend()" data-i18n="btnMass">Encrypt &amp; mass send</button>
+      <span class="note" style="margin:0" data-i18n="addNote">Every amount is encrypted in this browser before anything is sent.</span>
+    </div>
+    <div id="massSaved"></div>
+
+    <h3 style="font-size:24px;font-weight:500;letter-spacing:-.02em;margin:56px 0 24px" data-i18n="finH">Finalize batch</h3>
+    <div class="form-grid">
+      <div class="field"><label for="finBatchId" data-i18n="fBatch">Batch ID</label><input id="finBatchId" inputmode="numeric" placeholder="1"></div>
+    </div>
+    <div class="actions">
+      <button class="btn" data-needs-wallet disabled onclick="ksFinalize()" data-i18n="btnFin">Finalize</button>
+      <span class="note" style="margin:0" data-i18n="finNote">Seals the batch and grants the auditor access to the total.</span>
+    </div>
+
+    <h3 style="font-size:24px;font-weight:500;letter-spacing:-.02em;margin:56px 0 24px" data-i18n="audSetH">Set auditor</h3>
+    <div class="form-grid">
+      <div class="field"><label for="audAddr" data-i18n="fAudAddr">Auditor wallet address</label><input id="audAddr" placeholder="0x…" autocomplete="off" spellcheck="false"></div>
+    </div>
+    <div class="actions">
+      <button class="btn" data-needs-wallet disabled onclick="ksSetAuditor()" data-i18n="btnAudSet">Set auditor</button>
+      <span class="note" style="margin:0" data-i18n="audSetNote">Set this before finalizing, so the total grant lands.</span>
+    </div>
+  </section>
+
+  <section class="block" aria-label="Employee">
+    <p class="label" data-i18n-html="empLabel">Employee <span>— open your own bonus</span></p>
+    <div class="form-grid">
+      <div class="field"><label for="empBatchId" data-i18n="fBatch">Batch ID</label><input id="empBatchId" inputmode="numeric" placeholder="1"></div>
+    </div>
+    <div class="actions">
+      <button class="btn" data-needs-wallet disabled onclick="ksRevealMine()" data-i18n="btnMine">Reveal my bonus</button>
+    </div>
+    <div class="result" id="empResult"></div>
+  </section>
+
+  <section class="block" aria-label="Auditor">
+    <p class="label" data-i18n-html="audLabel">Auditor <span>— verify the batch total</span></p>
+    <div class="form-grid">
+      <div class="field"><label for="audBatchId" data-i18n="fBatch">Batch ID</label><input id="audBatchId" inputmode="numeric" placeholder="1"></div>
+    </div>
+    <div class="actions">
+      <button class="btn" data-needs-wallet disabled onclick="ksRevealTotal()" data-i18n="btnTotal">Reveal batch total</button>
+    </div>
+    <div class="result" id="audResult"></div>
+
+    <div id="log" aria-live="polite"></div>
+  </section>
+
+  </div><!-- /#dash -->
+
+  <footer class="foot">
+    <div class="foot-grid">
+      <div>
+        <h3 data-i18n="footContractH">Contract</h3>
+        <p><a href="https://testnet.bscscan.com/address/0x644b01af107ea7c5ddb00f21d844452aa9d0d7ba" target="_blank" rel="noopener" data-i18n="footContractLink">View on BscScan ↗</a><br>
+        <span class="mono dim">0x644b01af107ea7c5ddb00f21d844452aa9d0d7ba</span></p>
+      </div>
+      <div>
+        <h3 data-i18n="footNetH">Encryption</h3>
+        <p data-i18n-html="footNetP">euint64 (FHE)<br><span class="dim">Official Zama relayer preset.</span></p>
+      </div>
+      <div>
+        <h3 data-i18n="footStatusH">Status</h3>
+        <p data-i18n-html="footStatusP">No real funds<br><span class="dim">Amounts are encrypted; addresses and batch status are public.</span></p>
+      </div>
+    </div>
+    <div class="giant" aria-hidden="true">KudoSeal</div>
+  </footer>
+
+</div>
+<script>
+var I18N = {
+  en: {
+    title: "KudoSeal — Dashboard", navHome: "Home", navContract: "Contract ↗",
+    h1: "Dashboard",
+    intro: "Connect a wallet to act: HR seals bonuses, employees open their own, the auditor verifies the total. Every transaction asks for your wallet confirmation first.",
+    connect: "Connect wallet", notConnected: "Not connected", disconnect: "Disconnect →",
+    gateH1: "Sign up / log in to see your dashboard",
+    gateP: "Your wallet is your account — no password, no separate sign-up. Connect it and your dashboard opens: HR seals bonuses, employees open their own, the auditor verifies the total.",
+    gateNote: "No real funds. Every transaction still asks for your wallet confirmation first.",
+    walletLabel: 'Your wallet <span>— the wallet that sends the incentives</span>',
+    wAddr: "Address", wNet: "Network", wBal: "Balance", wGas: "Gas readiness",
+    wLow: "Balance looks low for sending a batch.",
+    wFaucetLink: "Get free tBNB from the official BNB Chain faucet ↗",
+    statusLabel: 'Contract <span>— on-chain read, no wallet needed</span>',
+    capBatches: "Batches created on-chain so far.",
+    capAdmin: "HR (admin) wallet. Only this wallet creates batches.",
+    capAuditor: "Auditor wallet. Can open batch totals only.",
+    hrLabel: 'HR <span>— create a batch, seal bonuses, finalize</span>',
+    btnCreate: "Create new batch", addH: "Mass send bonuses (USD)",
+    fBatch: "Batch ID", fEmpAddr: "Employee wallet address", fAmount: "Bonus (USD)", fName: "Employee name (dashboard only)", btnAddRow: "+ Add employee →", btnMass: "Encrypt & mass send", massNote: "One transaction for everyone below. Each amount (USDC/USDT denomination) is encrypted in this browser; names stay in this dashboard only — on-chain there is just the wallet address and the encrypted amount. Amounts are recorded encrypted; token settlement is separate.", massSavedH: "Names saved in this browser for batch #",
+    addNote: "Every amount is encrypted in this browser before anything is sent.",
+    finH: "Finalize batch", btnFin: "Finalize",
+    finNote: "Seals the batch and grants the auditor access to the total.",
+    audSetH: "Set auditor", fAudAddr: "Auditor wallet address", btnAudSet: "Set auditor",
+    audSetNote: "Set this before finalizing, so the total grant lands.",
+    empLabel: 'Employee <span>— open your own bonus</span>', btnMine: "Reveal my bonus",
+    audLabel: 'Auditor <span>— verify the batch total</span>', btnTotal: "Reveal batch total",
+    footContractH: "Contract", footContractLink: "View on BscScan ↗",
+    footNetH: "Encryption",
+    footNetP: 'euint64 (FHE)<br><span class="dim">Official Zama relayer preset.</span>',
+    footStatusH: "Status",
+    footStatusP: 'No real funds<br><span class="dim">Amounts are encrypted; addresses and batch status are public.</span>'
+  },
+  id: {
+    title: "KudoSeal — Dashboard", navHome: "Beranda", navContract: "Kontrak ↗",
+    h1: "Dashboard",
+    intro: "Hubungkan wallet untuk bertindak: HR menyegel bonus, karyawan membuka bonusnya, auditor memverifikasi total. Setiap transaksi meminta konfirmasi wallet kamu dulu.",
+    connect: "Hubungkan wallet", notConnected: "Belum terhubung", disconnect: "Putuskan →",
+    gateH1: "Daftar / masuk untuk melihat dashboard kamu",
+    gateP: "Wallet kamu adalah akun kamu — tanpa password, tanpa pendaftaran terpisah. Hubungkan wallet dan dashboard terbuka: HR menyegel bonus, karyawan membuka bonusnya, auditor memverifikasi total.",
+    gateNote: "Bukan dana asli. Setiap transaksi tetap meminta konfirmasi wallet kamu dulu.",
+    walletLabel: 'Wallet kamu <span>— wallet yang mengirim insentif</span>',
+    wAddr: "Alamat", wNet: "Jaringan", wBal: "Saldo", wGas: "Kesiapan gas",
+    wLow: "Saldo terlihat rendah untuk mengirim batch.",
+    wFaucetLink: "Ambil tBNB gratis dari faucet resmi BNB Chain ↗",
+    statusLabel: 'Kontrak <span>— bacaan on-chain, tanpa wallet</span>',
+    capBatches: "Batch yang sudah dibuat on-chain.",
+    capAdmin: "Wallet HR (admin). Hanya wallet ini yang membuat batch.",
+    capAuditor: "Wallet auditor. Hanya bisa membuka total batch.",
+    hrLabel: 'HR <span>— buat batch, segel bonus, finalisasi</span>',
+    btnCreate: "Buat batch baru", addH: "Mass send bonus (USD)",
+    fBatch: "ID Batch", fEmpAddr: "Alamat wallet karyawan", fAmount: "Bonus (USD)", fName: "Nama karyawan (hanya dashboard)", btnAddRow: "+ Tambah karyawan →", btnMass: "Enkripsi & mass send", massNote: "Satu transaksi untuk semua di bawah ini. Tiap nominal (denominasi USDC/USDT) dienkripsi di browser ini; nama hanya di dashboard ini — on-chain hanya alamat wallet dan nominal terenkripsi. Nominal tercatat terenkripsi; settlement token terpisah.", massSavedH: "Nama tersimpan di browser ini untuk batch #",
+    addNote: "Semua nominal dienkripsi di browser ini sebelum apa pun dikirim.",
+    finH: "Finalisasi batch", btnFin: "Finalisasi",
+    finNote: "Menyegel batch dan memberi auditor akses ke total.",
+    audSetH: "Atur auditor", fAudAddr: "Alamat wallet auditor", btnAudSet: "Atur auditor",
+    audSetNote: "Atur sebelum finalisasi, supaya izin totalnya masuk.",
+    empLabel: 'Karyawan <span>— buka bonus kamu</span>', btnMine: "Buka bonus saya",
+    audLabel: 'Auditor <span>— verifikasi total batch</span>', btnTotal: "Buka total batch",
+    footContractH: "Kontrak", footContractLink: "Lihat di BscScan ↗",
+    footNetH: "Enkripsi",
+    footNetP: 'euint64 (FHE)<br><span class="dim">Preset relayer resmi Zama.</span>',
+    footStatusH: "Status",
+    footStatusP: 'Bukan dana asli<br><span class="dim">Nominal terenkripsi; alamat dan status batch publik.</span>'
+  }
+};
+function applyDashLang(l){
+  var d = I18N[l] || I18N.en;
+  document.documentElement.lang = l;
+  document.title = d.title;
+  document.querySelectorAll('[data-i18n]').forEach(function(el){
+    var k = el.getAttribute('data-i18n');
+    if (el.id === 'btnConnect' && el.disabled) return;
+    if (el.id === 'netStatus' && !el.classList.contains('demo')) return;
+    if (d[k]) el.textContent = d[k];
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(function(el){
+    var k = el.getAttribute('data-i18n-html');
+    if (d[k]) el.innerHTML = d[k];
+  });
+  document.getElementById('langEn').classList.toggle('on', l === 'en');
+  document.getElementById('langId').classList.toggle('on', l === 'id');
+}
+window.applyDashLang = applyDashLang;
+(function(){
+  var saved = null;
+  try { saved = localStorage.getItem('kudoseal-lang'); } catch(e){}
+  applyDashLang(saved === 'id' ? 'id' : 'en');
+})();
+</script>
+<script type="module" src="dashboard.bundle.js"></script>
+</body>
+</html>
